@@ -588,7 +588,7 @@ let currentLang = 'ru';
 try { const l = localStorage.getItem('flade-lang'); if (l === 'en' || l === 'ru') currentLang = l; } catch(e){}
 const t = k => I18N[currentLang][k] || k;
 
-const PROFILE_KEY = 'flade-profile-v350';
+const PROFILE_KEY = 'flade-profile-beta-v350';
 const defaultProfile = { nickname:'Игрок', gamesPlayed:0, records:{}, settings:{ smartAI: false }, streak: { count: 0, lastDate: null }, avatar: '', frame: 0 };
 let profile = loadProfile();
 
