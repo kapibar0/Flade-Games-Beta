@@ -1060,19 +1060,7 @@ function cardHTML(card, small=false, hidden=false) {
     return `<div class="playing-card ${small?'small':''} ${cls}"><span class="rank">${card.r}</span><span class="suit">${card.s}</span></div>`;
 }
 
-/* ===== НОВОГОДНИЙ СЧЁТЧИК И СТРИК ===== */
-function updateNyCountdown() {
-    const el = $('nyCountdownTime'); if (!el) return;
-    const now = new Date();
-    const year = now.getMonth() === 11 && now.getDate() > 25 ? now.getFullYear() + 1 : now.getFullYear();
-    const ny = new Date(year, 0, 1, 0, 0, 0);
-    const diff = ny - now;
-    if (diff <= 0) { el.textContent = '🎉 С Новым годом!'; return; }
-    const days = Math.floor(diff / 86400000);
-    const hours = Math.floor((diff % 86400000) / 3600000);
-    const mins = Math.floor((diff % 3600000) / 60000);
-    el.textContent = `${days} дн. ${hours} ч. ${mins} мин.`;
-}
+/* ===== НОВОГОДНИЙ СТРИК ===== */
 
 function updateNyStreak() {
     const el = $('nyStreakValue'); if (!el) return;
@@ -1090,10 +1078,8 @@ applyLanguage();
 initVolume();
 checkStreak();
 updateNyCountdown();
-updateNyStreak();
-setInterval(updateNyCountdown, 60000);
         </script>
-
+<script>
 /* ---------- NEON SNAKE ---------- */
 let snakeInterval=null, snake=[], snakeDir={x:1,y:0}, snakeNextDir={x:1,y:0}, snakeFood={x:10,y:10}, snakeScore=0, snakeOver=false, snakeCanvas=null, snakeCtx=null;
 const SNAKE_SIZE=20;
