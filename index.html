@@ -358,7 +358,6 @@ input:checked + .slider:before{transform:translateX(20px)}
     <section class="hero" id="hero">
         <div id="nyCountdown" class="ny-countdown">
             <span class="ny-countdown-label">До Нового года осталось</span>
-            <span class="ny-countdown-time" id="nyCountdownTime">— дн. — ч. — мин.</span>
         </div>
         <div class="eyebrow">YOUR MINI ARCADE</div>
         <h1>Играй. <span>Побеждай.</span></h1>
@@ -402,19 +401,19 @@ input:checked + .slider:before{transform:translateX(20px)}
         </div>
         <div id="gamePanel" class="card screen"></div>
     </main>
-    <div class="footer">FLADE GAMES © 2026 · v3.5.0 · Разработано: Kap Team</div>
+    <div class="footer">FLADE GAMES © 2026 · v3.6.2 · Разработано: Kap Team</div>
 </div>
 <div class="modal" id="aboutModal" onclick="if(event.target===this)hideAbout()">
     <div class="modal-content">
         <h2>About Flade Games</h2>
-        <p>Flade Games — небольшая коллекция мини-игр, созданная Kap Team.</p>
+        <p>Flade Games — коллекция мини-игр, созданная Kap Team.</p>
         <p><b>Игры:</b></p>
         <ul>
             <li>Neon Snake</li><li>2048</li><li>Memory Match</li><li>Orbit Dodge</li><li>Flappy Bird</li>
             <li>Tetris</li><li>Doodle Jump</li><li>Крестики-нолики</li><li>Пинг понг</li><li>Arkanoid</li><li>Пятнашки</li>
             <li>Покер (Холдем)</li><li>Дурак</li><li>Козёл</li>
         </ul>
-        <p><b>Version:</b> 3.5.0</p>
+        <p><b>Version:</b> 3.6.2</p>
         <button class="btn" onclick="hideAbout()">Закрыть</button>
     </div>
 </div>
@@ -1077,7 +1076,6 @@ updateProfileButton();
 applyLanguage();
 initVolume();
 checkStreak();
-updateNyCountdown();
         </script>
 <script>
 /* ---------- NEON SNAKE ---------- */
