@@ -485,6 +485,14 @@ input:checked + .slider:before{transform:translateX(20px)}
         </div>
     </div>
 </div>
+    <div class="modal" id="nyRewardModal" onclick="if(event.target===this)closeNyReward()">
+    <div class="modal-content">
+        <div class="ny-reward-icon">🎄</div>
+        <h2>С Новым Годом!</h2>
+        <p id="nyRewardText" style="color:var(--text); margin-bottom:20px;"></p>
+        <button class="btn" onclick="closeNyReward()">Забрать награду</button>
+    </div>
+    </div>
     <script>
 const $ = id => document.getElementById(id);
 let activeGame = null;
@@ -1064,40 +1072,56 @@ function cardHTML(card, small=false, hidden=false) {
 }
 
 /* ===== НОВОГОДНЯЯ НАГРАДА 1 ЯНВАРЯ ===== */
-function checkNewYearReward() {
+        function checkNewYearReward() {
     normalizeProfile();
     if (profile.gotNY2027) return; // Уже получил
     
-    const now = new Date(2027,0,1);
-    profile.streak.lastDate = '2026-12-31'; 
-profile.streak.count = 5;
-    // Проверяем, что сегодня 1 января
-    if (now.getMonth() !== 0 || now.getDate() !== 1) return;
+    // --- ТЕСТОВАЯ ДАТА ---
+    const now = new Date(2027, 0, 1); 
+    // if (now.getMonth() !== 0 || now.getDate() !== 1) return;
 
-    // Проверяем, когда был последний вход
+    // --- ТЕСТОВЫЙ СТРИК ---
+    profile.streak.lastDate = '2026-12-31'; // Ставим "вчера"
+    profile.streak.count = 5;
+
     const today = now.toISOString().slice(0, 10);
     const yesterday = new Date(now.getTime() - 86400000).toISOString().slice(0, 10);
     
-    // Если стрик сохранился (последний вход был вчера)
     const streakSaved = (profile.streak.lastDate === yesterday);
-    // И был хотя бы один день стрика
     const hasStreak = profile.streak.count > 0;
 
     let rewardText = '';
     
     if (streakSaved && hasStreak) {
-        // Даем и титул, и рамку
         profile.title = 'legenda_ny';
         profile.frame = 11;
         rewardText = 'Ты не прерывал стрик и получаешь титул <b>«Легенда Нового Года»</b> и эксклюзивную рамку <b>2027</b>!';
     } else if (hasStreak) {
-        // Стрик прервался, даем только рамку
         profile.frame = 11;
         rewardText = 'Ты получаешь эксклюзивную рамку <b>2027</b> в честь Нового Года!';
     } else {
-        // Если стрика вообще не было, можно ничего не давать
         return; 
     }
+
+    profile.gotNY2027 = true;
+    saveProfile();
+    renderProfile();
+
+    const modal = $('nyRewardModal');
+    const textEl = $('nyRewardText');
+    
+    // Если модалки нет в HTML, просто покажем тост
+    if (modal && textEl) {
+        textEl.innerHTML = rewardText;
+        modal.style.display = 'flex';
+    } else {
+        showToast('Награда получена!', 'Загляни в профиль', '🎁');
+    }
+    
+    spawnConfetti(); 
+    Sound.win();
+    Haptic.heavy();
+        }
 
     profile.gotNY2027 = true;
     saveProfile();
