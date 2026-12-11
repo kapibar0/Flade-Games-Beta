@@ -3,8 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#071321" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#edf2f8" media="(prefers-color-scheme: light)">
 <title>Flade Games</title>
 <style>
 :root{color-scheme:dark;--bg:#071321;--panel:rgba(15,35,54,.88);--card:rgba(20,45,67,.82);--text:#edf6ff;--muted:#9db2c5;--line:rgba(255,255,255,.12);--accent:#55d6c2;--accent2:#5da9ff;--shadow:0 15px 40px rgba(0,0,0,.25)}
@@ -16,8 +14,6 @@ body[data-theme="cyberpunk"]{--bg:#0a0014;--panel:rgba(20,0,40,.92);--card:rgba(
 body[data-theme="retro"]{--bg:#1a1a2e;--panel:rgba(22,33,62,.92);--card:rgba(22,33,62,.9);--text:#e8f0ff;--muted:#9db2c5;--line:rgba(255,255,255,.15);--accent:#f4d35e;--accent2:#ee964b;background:radial-gradient(circle at 50% 0%,rgba(244,211,94,.1),transparent 60%),#1a1a2e}
 body[data-theme="forest"]{--bg:#0d1f17;--panel:rgba(20,40,30,.92);--card:rgba(25,50,35,.9);--text:#e7f5ec;--muted:#9cc9b0;--line:rgba(255,255,255,.12);--accent:#70d68a;--accent2:#5da9ff;background:radial-gradient(circle at 50% 0%,rgba(112,214,138,.1),transparent 60%),#0d1f17}
 body[data-theme="newyear"]{background:radial-gradient(ellipse at 50% -20%,#17486a 0%,transparent 65%),linear-gradient(145deg,#071321,#0b2031 55%,#102b3c)}
-
-/* ===== ПАТТЕРНЫ ТЕМ ===== */
 body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.15;background-repeat:repeat}
 body[data-theme="newyear"]::before{background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><path d="M50 10 L50 90 M10 50 L90 50 M22 22 L78 78 M22 78 L78 22" stroke="%23ffffff" stroke-width="2" stroke-linecap="round"/></svg>');background-size:80px 80px;opacity:.08}
 body[data-theme="forest"]::before{background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><path d="M50 10 L30 40 L40 40 L20 70 L80 70 L60 40 L70 40 Z" fill="%2370d68a"/></svg>');background-size:60px 60px;opacity:.1}
@@ -27,7 +23,6 @@ body[data-theme="retro"]::before{background-image:linear-gradient(rgba(244,211,9
 body[data-theme="purple"]::before{background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="1.5" fill="%23d49aff"/></svg>');background-size:40px 40px;opacity:.3}
 body[data-theme="dark"]::before{background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="1" fill="%23a78bfa"/></svg>');background-size:40px 40px;opacity:.2}
 body[data-theme="light"]::before{display:none}
-
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;color:var(--text);font-family:Arial,Helvetica,sans-serif;transition:background .25s,color .25s;overflow-x:hidden}
 button,select,input,textarea{font:inherit}
@@ -41,7 +36,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 @keyframes screenFadeIn{from{opacity:0;transform:translateY(15px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 .screen-exit{animation:screenFadeOut .25s ease-in forwards;pointer-events:none}
 @keyframes screenFadeOut{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(-10px) scale(.98)}}
-.snow{position:fixed;inset:-20px 0 0;pointer-events:none;z-index:5;opacity:.7;background-image:radial-gradient(3px 3px at 40px 60px,#fff 50%,transparent),radial-gradient(2px 2px at 120px 180px,#fff 50%,transparent),radial-gradient(3px 3px at 220px 90px,#fff 50%,transparent),radial-gradient(2px 2px at 300px 240px,#fff 50%,transparent),radial-gradient(2px 2px at 380px 130px,#fff 50%,transparent);background-size:420px 300px;animation:snowfall 12s linear infinite}
+.snow{position:fixed;inset:-20px 0 0;pointer-events:none;z-index:5;opacity:.7;background-image:radial-gradient(3px 3px at 40px 60px,#fff 50%,transparent),radial-gradient(2px 2px at 120px 180px,#fff 50%,transparent),radial-gradient(3px 3px at 220px 90px,#fff 50%,transparent),radial-gradient(2px 2px at 300px 240px,#fff 50%,transparent),radial-gradient(2px 2px at 380px 130px,#fff 50%,transparent);background-size:420px 300px;animation:snowfall 12s linear infinite;display:block}
+.snow.hidden{display:none !important}
 @keyframes snowfall{from{background-position:0 -300px}to{background-position:0 300px}}
 .newyear-decor{display:none}
 body[data-theme="newyear"] .newyear-decor{display:block}
@@ -68,7 +64,6 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .hero h1{font-size:clamp(38px,8vw,68px);margin:0;letter-spacing:-2px;font-weight:900}
 .hero h1 span{color:var(--accent)}
 .hero p{color:var(--muted);font-size:16px;margin:15px 0 0}
-
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:23px;box-shadow:var(--shadow);backdrop-filter:blur(12px)}
 .game-card{transition:transform .2s,border-color .2s}
 .game-card:hover{transform:translateY(-4px);border-color:var(--accent)}
@@ -229,8 +224,6 @@ input:checked + .slider:before{transform:translateX(20px)}
 .toast .toast-emoji{font-size:22px;flex-shrink:0}
 .toast .toast-text{display:flex;flex-direction:column;gap:2px;line-height:1.2}
 .toast .toast-text small{font-weight:600;font-size:11px;opacity:.8}
-
-/* ==== КАСТОМИЗАЦИЯ ==== */
 .avatar-frame-0{border:3px solid var(--line)}
 .avatar-frame-1{border:3px solid #55d6c2;box-shadow:0 0 8px #55d6c2}
 .avatar-frame-2{border:3px solid #ff647c;box-shadow:0 0 8px #ff647c}
@@ -244,39 +237,81 @@ input:checked + .slider:before{transform:translateX(20px)}
 .avatar-frame-10{border:3px solid #ffdb70;background:linear-gradient(#071321,#071321) padding-box,repeating-linear-gradient(45deg,#ffdb70,#ffdb70 5px,#ff647c 5px,#ff647c 10px) border-box}
 .avatar-frame-11{border:3px solid #ffdb70;box-shadow:0 0 15px #ffdb70, inset 0 0 10px #ffdb70;background:linear-gradient(135deg, #071321 40%, #1a1505 100%);color:#ffdb70!important;font-weight:900;letter-spacing:-1px}
 
+.profile-avatar{background:var(--avatar-bg,linear-gradient(135deg,var(--accent),var(--accent2)))}
+.avatar-bg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:10px;margin:12px 0 22px}
+.avatar-bg-choice{width:100%;aspect-ratio:1;border-radius:14px;border:2px solid var(--line);background:transparent;cursor:pointer;padding:0;position:relative;overflow:hidden;transition:transform .15s,border-color .15s,box-shadow .15s}
+.avatar-bg-choice:hover{transform:scale(1.05)}
+.avatar-bg-choice.selected{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent),0 0 14px rgba(85,214,194,.6);transform:scale(1.06)}
+.avatar-bg-choice span{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;font-weight:900;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.avatar-bg-choice.auto span{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#071321;text-shadow:none}
+.bg-grad-1{background:linear-gradient(135deg,#55d6c2,#5da9ff)}
+.bg-grad-2{background:linear-gradient(135deg,#a78bfa,#ff647c)}
+.bg-grad-3{background:linear-gradient(135deg,#f4d35e,#ee964b)}
+.bg-grad-4{background:linear-gradient(135deg,#70d68a,#43d9d0)}
+.bg-grad-5{background:linear-gradient(135deg,#1a2d44,#2b4b6f)}
+.bg-pat-1{background:radial-gradient(circle,#ffffff33 2px,transparent 2px) 0 0/12px 12px,linear-gradient(135deg,#071321,#1a2d44)}
+.bg-pat-2{background:repeating-linear-gradient(45deg,#55d6c2,#55d6c2 6px,#5da9ff 6px,#5da9ff 12px)}
+.bg-pat-3{background:radial-gradient(circle at 30% 30%,#a78bfa55,transparent 60%),radial-gradient(circle at 70% 70%,#ff647c55,transparent 60%),#071321}
+
 .avatar-pick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:15px 0 25px 0}
 .avatar-frame-preview{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:28px;background:var(--panel);margin:auto;transition:transform .15s,box-shadow .15s}
-.avatar-choice.selected, .avatar-frame-preview.selected {
-    border: 2px solid var(--accent) !important;
-    box-shadow: 0 0 0 2px var(--accent), 0 0 14px rgba(85,214,194,.6) !important;
-    transform: scale(1.08);
-}
+.avatar-choice.selected, .avatar-frame-preview.selected {border: 2px solid var(--accent) !important;box-shadow: 0 0 0 2px var(--accent), 0 0 14px rgba(85,214,194,.6) !important;transform: scale(1.08);}
 .profile-title { display: inline-block; margin-top: 4px; padding: 2px 10px; background: linear-gradient(135deg, rgba(255,219,112,.2), rgba(255,100,124,.2)); border: 1px solid #ffdb70; border-radius: 12px; font-size: 10px; font-weight: 900; color: #ffdb70; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 0 8px rgba(255,219,112,.4); }
 
-@media(max-width:600px){
-    .games-grid{grid-template-columns:1fr}
-    .hero{padding:42px 8px 30px}
-    .hero p{font-size:14px}
-    .gamehead h2{font-size:19px}
-    .card{padding:19px}
-    .profile-stats{grid-template-columns:1fr 1fr}
-    .categories-grid{grid-template-columns:repeat(2,1fr);gap:12px}
-    .playing-card{width:32px;height:44px;font-size:11px}
-    .playing-card .rank,.playing-card .suit{font-size:12px}
-    .seat{min-width:100px}
-    .toast{top:10px;max-width:95vw;padding:10px 12px;font-size:13px}
-}
-@media(max-width:380px){
-    .memory-board{gap:6px}
-    .memory-card{border-radius:10px}
-    .memory-board.level-8{gap:3px}
-    .category-emoji{font-size:36px}
-    .category-title{font-size:15px}
-    .playing-card{width:28px;height:38px;font-size:10px}
-}
+#loadingScreen{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:radial-gradient(ellipse at 50% 0%,#17486a 0%,transparent 65%),linear-gradient(145deg,#071321,#0b2031 55%,#102b3c);color:#edf6ff;transition:opacity .5s ease, visibility .5s ease}
+#loadingScreen.done{opacity:0;visibility:hidden;pointer-events:none}
+.loading-logo{font-size:clamp(34px,9vw,58px);font-weight:900;letter-spacing:2px;text-align:center;animation:logoPulse 1.6s ease-in-out infinite}
+.loading-logo span{color:#55d6c2}
+@keyframes logoPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.04);opacity:.9}}
+.loading-tagline{color:#9db2c5;font-size:12px;letter-spacing:4px;font-weight:800;text-transform:uppercase;margin-top:-12px}
+.loading-bar-wrap{width:min(320px,80vw);height:8px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;border:1px solid rgba(255,255,255,.08)}
+#loadingBar{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#55d6c2,#5da9ff);box-shadow:0 0 12px rgba(85,214,194,.5);transition:width .18s ease-out}
+.loading-percent{color:#55d6c2;font-weight:900;font-size:14px;letter-spacing:2px;min-height:18px}
+
+#onboarding{position:fixed;inset:0;z-index:9000;display:none;pointer-events:none}
+#onboarding.show{display:block}
+#onboardingBackdrop{position:fixed;inset:0;background:rgba(0,0,0,.65);pointer-events:auto;animation:fadeIn .3s ease;z-index:9000}
+.onb-highlight{position:relative;z-index:9001 !important;box-shadow:0 0 0 4px var(--accent), 0 0 30px 8px rgba(85,214,194,.6) !important;border-radius:16px !important;transition:box-shadow .3s}
+#onbPopup{position:fixed;z-index:9002;width:min(320px,90vw);background:var(--panel);color:var(--text);border:1px solid var(--accent);border-radius:18px;padding:20px 20px 16px;box-shadow:0 20px 50px rgba(0,0,0,.6);pointer-events:auto;animation:popIn .35s cubic-bezier(.34,1.56,.64,1)}
+#onbPopup h3{margin:0 0 8px;font-size:18px;color:var(--accent)}
+#onbPopup p{margin:0 0 16px;color:var(--muted);font-size:14px;line-height:1.5}
+.onb-step-label{font-size:11px;color:var(--muted);letter-spacing:2px;font-weight:800;margin-bottom:6px}
+.onb-actions{display:flex;gap:8px}
+.onb-actions .btn{flex:1;padding:10px 14px;font-size:14px}
+.onb-actions .btn.skip{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.onb-arrow{position:absolute;width:0;height:0;border:10px solid transparent;pointer-events:none}
+.onb-arrow.top{border-bottom-color:var(--accent);top:-20px;left:50%;transform:translateX(-50%)}
+.onb-arrow.bottom{border-top-color:var(--accent);bottom:-20px;left:50%;transform:translateX(-50%)}
+
+.share-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text);display:grid;place-items:center;cursor:pointer;font-size:17px;padding:0;transition:background .2s,border-color .2s}
+.share-btn:hover{background:rgba(255,255,255,.08);border-color:var(--accent);color:var(--accent)}
+.share-btn.hidden{display:none}
+@media(max-width:600px){.games-grid{grid-template-columns:1fr}.hero{padding:42px 8px 30px}.hero p{font-size:14px}.gamehead h2{font-size:19px}.card{padding:19px}.profile-stats{grid-template-columns:1fr 1fr}.categories-grid{grid-template-columns:repeat(2,1fr);gap:12px}.playing-card{width:32px;height:44px;font-size:11px}.playing-card .rank,.playing-card .suit{font-size:12px}.seat{min-width:100px}.toast{top:10px;max-width:95vw;padding:10px 12px;font-size:13px}.share-btn{width:34px;height:34px;font-size:15px}.avatar-bg-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:380px){.memory-board{gap:6px}.memory-card{border-radius:10px}.memory-board.level-8{gap:3px}.category-emoji{font-size:36px}.category-title{font-size:15px}.playing-card{width:28px;height:38px;font-size:10px}}
 </style>
 </head>
 <body data-theme="newyear">
+
+<div id="loadingScreen">
+    <div class="loading-logo">FLADE <span>GAMES</span></div>
+    <div class="loading-tagline">Your mini arcade</div>
+    <div class="loading-bar-wrap"><div id="loadingBar"></div></div>
+    <div class="loading-percent" id="loadingPercent">0%</div>
+</div>
+
+<div id="onboarding">
+    <div id="onboardingBackdrop"></div>
+    <div id="onbPopup">
+        <div class="onb-step-label" id="onbStepLabel">ШАГ 1 / 4</div>
+        <h3 id="onbTitle">Профиль</h3>
+        <p id="onbText">Здесь твой ник, аватар, рамка и титул. Нажми — откроется кастомизация.</p>
+        <div class="onb-actions">
+            <button class="btn skip" id="onbSkip" onclick="skipOnboarding()">Пропустить</button>
+            <button class="btn" id="onbNext" onclick="nextOnboardingStep()">Далее</button>
+        </div>
+    </div>
+</div>
+
 <div class="snow"></div>
 <div class="toast" id="toast"><span class="toast-emoji">🏆</span><div class="toast-text"><span id="toastTitle">Новый рекорд!</span><small id="toastGame"></small></div></div>
 <div id="confetti-container" style="position:fixed;inset:0;pointer-events:none;z-index:100;overflow:hidden"></div>
@@ -288,6 +323,8 @@ input:checked + .slider:before{transform:translateX(20px)}
     <header>
         <div class="logo">FLADE <span>GAMES</span></div>
         <div class="header-actions">
+            <button class="icon-btn" onclick="openAchievements()" title="Достижения">🏆</button>
+            <div class="divider-v"></div>
             <button class="profile-button" id="profileButton" onclick="openProfile()" aria-label="Профиль">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
                     <circle cx="12" cy="8" r="4"></circle>
@@ -319,6 +356,7 @@ input:checked + .slider:before{transform:translateX(20px)}
         <div class="eyebrow">YOUR MINI ARCADE</div>
         <h1>Играй. <span>Побеждай.</span></h1>
         <p>Выбери категорию и начни играть.</p>
+        <button class="btn" onclick="playRandomGame()" style="margin-top:15px;">🎲 Случайная игра</button>
     </section>
     <main>
         <div id="categoriesScreen" class="screen">
@@ -358,7 +396,7 @@ input:checked + .slider:before{transform:translateX(20px)}
         </div>
         <div id="gamePanel" class="card screen"></div>
     </main>
-    <div class="footer">FLADE GAMES © 2026 · v3.6.2 · Разработано: Kap Team</div>
+    <div class="footer">FLADE GAMES © 2026 · v3.6.6 · Разработано: Kap Team</div>
 </div>
 <div class="modal" id="aboutModal" onclick="if(event.target===this)hideAbout()">
     <div class="modal-content">
@@ -370,7 +408,7 @@ input:checked + .slider:before{transform:translateX(20px)}
             <li>Tetris</li><li>Doodle Jump</li><li>Крестики-нолики</li><li>Пинг понг</li><li>Arkanoid</li><li>Пятнашки</li>
             <li>Покер (Холдем)</li><li>Дурак</li><li>Козёл</li>
         </ul>
-        <p><b>Version:</b> 3.6.2</p>
+        <p><b>Version:</b> 3.6.6</p>
         <button class="btn" onclick="hideAbout()">Закрыть</button>
     </div>
 </div>
@@ -406,6 +444,16 @@ input:checked + .slider:before{transform:translateX(20px)}
                 <span class="slider"></span>
             </label>
         </div>
+        <div class="toggle-row">
+            <div>
+                <div class="toggle-label">Снегопад</div>
+                <div class="toggle-desc">Выключи, если лагает</div>
+            </div>
+            <label class="switch">
+                <input type="checkbox" id="snowToggle" onchange="toggleSnow(this.checked)">
+                <span class="slider"></span>
+            </label>
+        </div>
         <div class="profile-io">
             <button class="btn secondary" id="copyBtn" onclick="copyProfile()">📋 Скопировать профиль</button>
             <button class="btn secondary" id="pasteBtn" onclick="pasteProfile()">📥 Вставить из буфера</button>
@@ -423,12 +471,9 @@ input:checked + .slider:before{transform:translateX(20px)}
         </div>
     </div>
 </div>
-
-<!-- Модалка КАСТОМИЗАЦИИ -->
 <div class="modal" id="avatarModal" onclick="if(event.target===this)hideAvatarPicker()">
     <div class="modal-content">
         <h2>Кастомизация</h2>
-        
         <h3>Аватар</h3>
         <div id="avatarGrid" style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:15px 0">
             <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="🐱" onclick="setAvatar('🐱')">🐱</button>
@@ -452,7 +497,6 @@ input:checked + .slider:before{transform:translateX(20px)}
             <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="🔥" onclick="setAvatar('🔥')">🔥</button>
             <button class="btn secondary avatar-choice" style="font-size:24px;padding:10px" data-avatar="💎" onclick="setAvatar('💎')">💎</button>
         </div>
-
         <h3>Рамка профиля</h3>
         <div class="avatar-pick-grid" id="frameGrid">
             <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-0" data-frame="0"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(0)">Без рамки</button></div>
@@ -468,35 +512,44 @@ input:checked + .slider:before{transform:translateX(20px)}
             <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-10" data-frame="10"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(10)">Полоса</button></div>
             <div id="frame11" style="text-align:center; display: none;"><div class="avatar-frame-preview avatar-frame-11" data-frame="11" style="font-size:16px; color:#ffdb70;">2027</div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(11)">НГ</button></div>
         </div>
-
+        <h3 style="margin-top:20px">Фон аватарки</h3>
+        <div class="avatar-bg-grid" id="avatarBgGrid">
+            <button class="avatar-bg-choice auto" data-bg="auto" onclick="setAvatarBg('auto')" title="Авто"><span>А</span></button>
+            <button class="avatar-bg-choice bg-grad-1" data-bg="grad-1" onclick="setAvatarBg('grad-1')" title="Бирюза→Голубой"></button>
+            <button class="avatar-bg-choice bg-grad-2" data-bg="grad-2" onclick="setAvatarBg('grad-2')" title="Фиолет→Роза"></button>
+            <button class="avatar-bg-choice bg-grad-3" data-bg="grad-3" onclick="setAvatarBg('grad-3')" title="Золото→Оранж"></button>
+            <button class="avatar-bg-choice bg-grad-4" data-bg="grad-4" onclick="setAvatarBg('grad-4')" title="Зелёный→Бирюза"></button>
+            <button class="avatar-bg-choice bg-grad-5" data-bg="grad-5" onclick="setAvatarBg('grad-5')" title="Тёмно-синий"></button>
+            <button class="avatar-bg-choice bg-pat-1" data-bg="pat-1" onclick="setAvatarBg('pat-1')" title="Точки"></button>
+            <button class="avatar-bg-choice bg-pat-2" data-bg="pat-2" onclick="setAvatarBg('pat-2')" title="Полосы"></button>
+            <button class="avatar-bg-choice bg-pat-3" data-bg="pat-3" onclick="setAvatarBg('pat-3')" title="Неон-пятна"></button>
+        </div>
         <h3 style="margin-top:20px">Титул</h3>
         <div class="avatar-pick-grid" id="titleGrid" style="grid-template-columns: repeat(2, 1fr);">
-            <div style="text-align:center">
-                <button class="btn secondary" style="height: 40px; font-size: 12px; width: 100%;" onclick="setTitle('')">Без титула</button>
-            </div>
-            <div id="titleLegenda" style="text-align:center; display: none; width: 100%;">
-                <button class="btn secondary" style="height: 40px; font-size: 12px; color: #ffdb70; border-color: #ffdb70; width: 100%;" onclick="setTitle('legenda_ny')">🎄 Легенда НГ</button>
-            </div>
+            <div style="text-align:center"><button class="btn secondary" style="height: 40px; font-size: 12px; width: 100%;" onclick="setTitle('')">Без титула</button></div>
+            <div id="titleLegenda" style="text-align:center; display: none; width: 100%;"><button class="btn secondary" style="height: 40px; font-size: 12px; color: #ffdb70; border-color: #ffdb70; width: 100%;" onclick="setTitle('legenda_ny')">🎄 Легенда НГ</button></div>
         </div>
-
         <div style="display:flex; gap:10px; margin-top:20px; width:100%;">
             <button class="btn" style="flex:1" onclick="saveAvatarChoice()">💾 Сохранить</button>
             <button class="btn secondary" style="flex:1" onclick="hideAvatarPicker()">Отмена</button>
         </div>
     </div>
 </div>
-    <div class="modal" id="nyRewardModal" onclick="if(event.target===this)closeNyReward()">
+<div class="modal" id="achievementsModal">
     <div class="modal-content">
-        <div class="ny-reward-icon">🎄</div>
-        <h2>С Новым Годом!</h2>
-        <p id="nyRewardText" style="color:var(--text); margin-bottom:20px;"></p>
-        <button class="btn" onclick="closeNyReward()">Забрать награду</button>
+        <div class="gamehead">
+            <h2>🏆 Достижения</h2>
+            <button class="btn secondary" onclick="hideAchievements()">✕</button>
+        </div>
+        <div id="achievementsList" style="display:grid; gap:10px;"></div>
     </div>
-    </div>
+</div>
     <script>
 const $ = id => document.getElementById(id);
 let activeGame = null;
 let cleanupGame = null;
+
+const APP_VERSION = '3.6.6';
 
 const Haptic = {
     light: () => { try { if (navigator.vibrate) navigator.vibrate(40); } catch(e){} },
@@ -563,7 +616,7 @@ try {
 } catch(e){}
 
 document.addEventListener('pointerdown', function(e) {
-    const target = e.target.closest('.btn, .control-btn, .icon-btn, .category-card, .memory-card, .ttt-cell, .profile-button');
+    const target = e.target.closest('.btn, .control-btn, .icon-btn, .category-card, .memory-card, .ttt-cell, .profile-button, .share-btn, .avatar-bg-choice');
     if (!target) return;
     const rect = target.getBoundingClientRect();
     const x = e.clientX - rect.left; const y = e.clientY - rect.top;
@@ -611,6 +664,8 @@ const I18N = {
         pasteEmpty:'Буфер пуст', pasteManual:'Вставь JSON в поле ниже', gamesPlayed:'Запусков игр', recordsCount:'Личных рекордов',
         myRecords:'Мои рекорды', noRecords:'Пока нет рекордов.', moves:'ходов', wins:'побед', aboutTitle:'About Flade Games', close:'Закрыть', newRecord:'Новый рекорд!',
         fold:'Фолд', call:'Колл', raise:'Рейз', check:'Чек', allin:'Олл-ин', pot:'Банк', hand:'Комбинация', trump:'Козырь', deck:'Колода', take:'Взять', done:'Бито', splitPot:'Банк разделён',
+        shareTitle:'Поделиться', shareCopied:'Результат скопирован!', shareText:(game,score)=>`Я набрал ${score} в ${game} в Flade Games! Попробуй побить рекорд 🎮`,
+        onbSkip:'Пропустить', onbNext:'Далее', onbDone:'Погнали!',
         gameNames:{snake:'Neon Snake','2048':'2048',memory:'Memory Match',dodge:'Orbit Dodge',flappy:'Flappy Bird',tetris:'Tetris',doodle:'Doodle Jump',ttt:'Крестики-нолики',pong:'Пинг понг',breakout:'Arkanoid',puzzle15:'Пятнашки',poker:'Покер',durak:'Дурак',koz:'Козёл'}
     },
     en: {
@@ -624,6 +679,8 @@ const I18N = {
         pasteEmpty:'Clipboard is empty', pasteManual:'Paste JSON below', gamesPlayed:'Games launched', recordsCount:'Records',
         myRecords:'My records', noRecords:'No records yet.', moves:'moves', wins:'wins', aboutTitle:'About Flade Games', close:'Close', newRecord:'New record!',
         fold:'Fold', call:'Call', raise:'Raise', check:'Check', allin:'All-in', pot:'Pot', hand:'Hand', trump:'Trump', deck:'Deck', take:'Take', done:'Done', splitPot:'Split pot',
+        shareTitle:'Share', shareCopied:'Result copied!', shareText:(game,score)=>`I scored ${score} in ${game} on Flade Games! Try to beat it 🎮`,
+        onbSkip:'Skip', onbNext:'Next', onbDone:'Let\'s go!',
         gameNames:{snake:'Neon Snake','2048':'2048',memory:'Memory Match',dodge:'Orbit Dodge',flappy:'Flappy Bird',tetris:'Tetris',doodle:'Doodle Jump',ttt:'Tic-tac-toe',pong:'Pong',breakout:'Arkanoid',puzzle15:'15 Puzzle',poker:'Poker',durak:'Durak',koz:'Kozel'}
     }
 };
@@ -632,7 +689,7 @@ try { const l = localStorage.getItem('flade-lang'); if (l === 'en' || l === 'ru'
 const t = k => I18N[currentLang][k] || k;
 
 const PROFILE_KEY = 'flade-profile-v350';
-const defaultProfile = { nickname:'Игрок', gamesPlayed:0, records:{}, settings:{ smartAI: false }, streak: { count: 0, lastDate: null }, avatar: '', frame: 0, title: '', gotNY2027: false };
+const defaultProfile = { nickname:'Игрок', gamesPlayed:0, records:{}, settings:{ smartAI: false, snow: true }, streak: { count: 0, lastDate: null }, avatar: '', frame: 0, title: '', avatarBg: 'auto', gotNY2027: false, onboarded: false, achievements: {} };
 let profile = loadProfile();
 
 function loadProfile() {
@@ -642,12 +699,15 @@ function loadProfile() {
             nickname: typeof s.nickname === 'string' && s.nickname.trim() ? s.nickname : 'Игрок',
             gamesPlayed: Number.isFinite(s.gamesPlayed) ? s.gamesPlayed : 0,
             records: s.records && typeof s.records === 'object' ? s.records : {},
-            settings: s.settings && typeof s.settings === 'object' ? s.settings : { smartAI: false },
+            settings: s.settings && typeof s.settings === 'object' ? s.settings : { smartAI: false, snow: true },
             streak: s.streak && typeof s.streak === 'object' ? s.streak : { count: 0, lastDate: null },
             avatar: typeof s.avatar === 'string' ? s.avatar : '',
             frame: Number.isFinite(s.frame) ? s.frame : 0,
             title: typeof s.title === 'string' ? s.title : '',
-            gotNY2027: !!s.gotNY2027
+            avatarBg: typeof s.avatarBg === 'string' ? s.avatarBg : 'auto',
+            gotNY2027: !!s.gotNY2027,
+            onboarded: !!s.onboarded,
+            achievements: s.achievements && typeof s.achievements === 'object' ? s.achievements : {}
         };
     } catch(e){}
     return JSON.parse(JSON.stringify(defaultProfile));
@@ -658,12 +718,16 @@ function normalizeProfile() {
     if (typeof profile.nickname !== 'string' || !profile.nickname.trim()) profile.nickname = 'Игрок';
     if (!Number.isFinite(profile.gamesPlayed)) profile.gamesPlayed = 0;
     if (!profile.records || typeof profile.records !== 'object') profile.records = {};
-    if (!profile.settings || typeof profile.settings !== 'object') profile.settings = { smartAI: false };
+    if (!profile.settings || typeof profile.settings !== 'object') profile.settings = { smartAI: false, snow: true };
+    if (typeof profile.settings.snow !== 'boolean') profile.settings.snow = true;
     if (!profile.streak || typeof profile.streak !== 'object') profile.streak = { count: 0, lastDate: null };
     if (typeof profile.avatar !== 'string') profile.avatar = '';
     if (!Number.isFinite(profile.frame)) profile.frame = 0;
     if (typeof profile.title !== 'string') profile.title = '';
+    if (typeof profile.avatarBg !== 'string' || !/^(auto|grad-[1-5]|pat-[1-3])$/.test(profile.avatarBg)) profile.avatarBg = 'auto';
     if (typeof profile.gotNY2027 !== 'boolean') profile.gotNY2027 = false;
+    if (typeof profile.onboarded !== 'boolean') profile.onboarded = false;
+    if (!profile.achievements || typeof profile.achievements !== 'object') profile.achievements = {};
 }
 
 function checkStreak() {
@@ -681,6 +745,7 @@ function saveProfile() {
     normalizeProfile();
     try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch(e){}
     updateProfileButton();
+    if (typeof updateNyStreak === 'function') updateNyStreak();
 }
 
 function updateProfileButton() {
@@ -709,6 +774,13 @@ function openAvatarPicker() {
     try {
         normalizeProfile();
         highlightAvatarChoice();
+        applyAvatarBg();
+
+        const frame11 = $('frame11');
+        const titleLegenda = $('titleLegenda');
+        if (frame11) frame11.style.display = profile.gotNY2027 ? 'block' : 'none';
+        if (titleLegenda) titleLegenda.style.display = profile.gotNY2027 ? 'block' : 'none';
+
         const m = $('avatarModal'); if (m) m.style.display = 'flex';
         Haptic.light();
     } catch(e) { console.error('openAvatarPicker error:', e); }
@@ -718,16 +790,18 @@ function hideAvatarPicker() { const m = $('avatarModal'); if (m) m.style.display
 function highlightAvatarChoice() {
     document.querySelectorAll('.avatar-choice').forEach(el => el.classList.remove('selected'));
     document.querySelectorAll('.avatar-frame-preview').forEach(el => el.classList.remove('selected'));
-    // Note: for titles, we highlight via inline styles in the future or a specific class, but keep it simple for now.
-    
+
     if (profile.avatar) {
         const el = document.querySelector(`.avatar-choice[data-avatar="${profile.avatar}"]`);
         if (el) el.classList.add('selected');
     }
     const fr = document.querySelector(`.avatar-frame-preview[data-frame="${profile.frame || 0}"]`);
     if (fr) fr.classList.add('selected');
-    
-    // Highlight title
+
+    document.querySelectorAll('.avatar-bg-choice').forEach(el => el.classList.remove('selected'));
+    const bgEl = document.querySelector(`.avatar-bg-choice[data-bg="${profile.avatarBg || 'auto'}"]`);
+    if (bgEl) bgEl.classList.add('selected');
+
     document.querySelectorAll('#titleGrid button').forEach(el => el.style.boxShadow = '');
     if (profile.title === 'legenda_ny') {
         const btn = document.querySelector(`#titleGrid button[onclick="setTitle('legenda_ny')"]`);
@@ -749,6 +823,7 @@ function setFrame(id) {
     profile.frame = id;
     highlightAvatarChoice();
     updateProfileAvatar();
+    if ((profile.avatarBg || 'auto') === 'auto') applyAvatarBg();
     Haptic.light();
 }
 function setTitle(titleId) {
@@ -756,6 +831,41 @@ function setTitle(titleId) {
     highlightAvatarChoice();
     Haptic.light();
 }
+
+function setAvatarBg(bg) {
+    profile.avatarBg = bg;
+    highlightAvatarChoice();
+    applyAvatarBg();
+    Haptic.light();
+}
+
+function applyAvatarBg() {
+    normalizeProfile();
+    const bg = profile.avatarBg || 'auto';
+    const value = (bg === 'auto') ? getAutoBgForFrame(profile.frame) : bgToCss(bg);
+    document.documentElement.style.setProperty('--avatar-bg', value);
+}
+
+function bgToCss(bg) {
+    const map = {
+        'grad-1':'linear-gradient(135deg,#55d6c2,#5da9ff)',
+        'grad-2':'linear-gradient(135deg,#a78bfa,#ff647c)',
+        'grad-3':'linear-gradient(135deg,#f4d35e,#ee964b)',
+        'grad-4':'linear-gradient(135deg,#70d68a,#43d9d0)',
+        'grad-5':'linear-gradient(135deg,#1a2d44,#2b4b6f)',
+        'pat-1':'radial-gradient(circle,#ffffff33 2px,transparent 2px) 0 0/12px 12px,linear-gradient(135deg,#071321,#1a2d44)',
+        'pat-2':'repeating-linear-gradient(45deg,#55d6c2,#55d6c2 6px,#5da9ff 6px,#5da9ff 12px)',
+        'pat-3':'radial-gradient(circle at 30% 30%,#a78bfa55,transparent 60%),radial-gradient(circle at 70% 70%,#ff647c55,transparent 60%),#071321'
+    };
+    return map[bg] || map['grad-1'];
+}
+
+function getAutoBgForFrame(frame) {
+    const f = Number.isFinite(frame) ? frame : 0;
+    if (f === 9 || f === 10 || f === 11 || f === 5) return 'linear-gradient(135deg,#071321,#1a2d44)';
+    return 'linear-gradient(135deg,var(--accent),var(--accent2))';
+}
+
 function saveAvatarChoice() {
     saveProfile();
     renderProfile();
@@ -774,7 +884,7 @@ function renderProfile() {
         normalizeProfile();
         if (!$('profileName')) return;
         $('profileName').textContent = profile.nickname;
-        
+
         const titleSub = $('profileSubtitle');
         if (titleSub) {
             if (profile.title === 'legenda_ny') {
@@ -789,15 +899,17 @@ function renderProfile() {
             av.textContent = profile.avatar || profile.nickname.trim().charAt(0).toUpperCase() || '?';
         }
         updateProfileAvatar();
-        
+        applyAvatarBg();
+
         if ($('nicknameInput')) $('nicknameInput').value = profile.nickname;
         if ($('gamesPlayed')) $('gamesPlayed').textContent = profile.gamesPlayed;
         if ($('streakValue')) $('streakValue').textContent = profile.streak.count;
         if ($('aiToggle')) $('aiToggle').checked = !!profile.settings.smartAI;
-        
+        if ($('snowToggle')) $('snowToggle').checked = profile.settings.snow !== false;
+
         const entries = Object.entries(profile.records).filter(([,v]) => Number.isFinite(v));
         if ($('recordsCount')) $('recordsCount').textContent = entries.length;
-        
+
         const names = t('gameNames');
         const list = $('recordsList'); if (!list) return;
         list.innerHTML = '';
@@ -821,10 +933,25 @@ function saveNickname() {
     saveProfile(); renderProfile(); Haptic.light();
 }
 function toggleAI(checked) { profile.settings.smartAI = checked; saveProfile(); Haptic.light(); }
-function registerGameLaunch(){ 
-    profile.gamesPlayed++; 
-    checkStreak(); 
-    saveProfile(); 
+function toggleSnow(checked) {
+    profile.settings.snow = checked;
+    saveProfile();
+    applySnowSetting();
+    Haptic.light();
+}
+function applySnowSetting() {
+    const snowEl = document.querySelector('.snow');
+    if (snowEl) {
+        if (profile.settings.snow === false) snowEl.classList.add('hidden');
+        else snowEl.classList.remove('hidden');
+    }
+    const st = $('snowToggle');
+    if (st) st.checked = profile.settings.snow !== false;
+}
+function registerGameLaunch(){
+    profile.gamesPlayed++;
+    checkStreak();
+    saveProfile();
 }
 
 function updateRecord(game, value) {
@@ -836,7 +963,9 @@ function updateRecord(game, value) {
         const names = t('gameNames');
         showToast(t('newRecord'), `${names[game] || game} — ${score}`);
         Sound.rec(); spawnConfetti();
+        setTimeout(() => showShareButton(game, score), 400);
     }
+    checkAchievements(game, score);
 }
 function updateMemoryRecord(moves) {
     const result = Math.max(1,Math.floor(Number(moves)||0));
@@ -845,6 +974,8 @@ function updateMemoryRecord(moves) {
         profile.records.memory = result; saveProfile();
         showToast(t('newRecord'), `${t('gameNames').memory} — ${result} ${t('moves')}`);
         Sound.rec(); spawnConfetti();
+        setTimeout(() => showShareButton('memory', result), 400);
+        checkAchievements('memory', result);
     }
 }
 let toastTimer = null;
@@ -858,8 +989,59 @@ function showToast(title, subtitle, emoji='🏆') {
     toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
 }
 
+function showShareButton(gameId, score) {
+    const head = document.querySelector('#gamePanel .gamehead');
+    if (!head) return;
+    let btn = $('shareBtn');
+    if (!btn) {
+        btn = document.createElement('button');
+        btn.id = 'shareBtn';
+        btn.className = 'share-btn';
+        btn.setAttribute('aria-label', t('shareTitle'));
+        btn.title = t('shareTitle');
+        btn.textContent = '📤';
+        const backBtn = head.querySelector('.btn.secondary');
+        if (backBtn && backBtn.nextSibling) head.insertBefore(btn, backBtn.nextSibling);
+        else head.appendChild(btn);
+    }
+    btn.classList.remove('hidden');
+    btn.onclick = () => shareResult(gameId, score);
+}
+
+function shareResult(gameId, score) {
+    const names = t('gameNames');
+    const gameName = names[gameId] || gameId;
+    const text = t('shareText')(gameName, score);
+    Haptic.light();
+    if (navigator.share) {
+        navigator.share({ title: 'Flade Games', text: text }).catch(() => {});
+        return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+            .then(() => showToast(t('shareCopied'), '', '📤'))
+            .catch(() => fallbackCopy(text));
+        return;
+    }
+    fallbackCopy(text);
+}
+function fallbackCopy(text) {
+    try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed'; ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(t('shareCopied'), '', '📤');
+    } catch(e) {
+        showToast(t('copyErr'), '', '⚠️');
+    }
+}
+
 function copyProfile() {
-    const data = { version:'3.6.2', exportedAt:new Date().toISOString(), profile };
+    const data = { version: APP_VERSION, exportedAt:new Date().toISOString(), profile };
     const text = JSON.stringify(data, null, 2);
     const done = () => showToast(t('copyDone'), '', '📋');
     const fail = () => showToast(t('copyErr'), '', '⚠️');
@@ -882,7 +1064,10 @@ function pasteProfile() {
             if (typeof src.avatar === 'string') profile.avatar = src.avatar;
             if (Number.isFinite(src.frame)) profile.frame = src.frame;
             if (typeof src.title === 'string') profile.title = src.title;
+            if (typeof src.avatarBg === 'string') profile.avatarBg = src.avatarBg;
             if (typeof src.gotNY2027 === 'boolean') profile.gotNY2027 = src.gotNY2027;
+            if (typeof src.onboarded === 'boolean') profile.onboarded = src.onboarded;
+            if (src.achievements) profile.achievements = src.achievements;
             normalizeProfile();
             saveProfile(); renderProfile();
             showToast(t('importDone'), '', '✅');
@@ -898,7 +1083,7 @@ function resetProfile() {
     profile = JSON.parse(JSON.stringify(defaultProfile));
     try { Object.keys(localStorage).forEach(k => { if (k.startsWith('flade-')) localStorage.removeItem(k); }); } catch(e){}
     volumeLevel = 1;
-    updateProfileButton(); renderProfile(); initVolume();
+    updateProfileButton(); renderProfile(); initVolume(); applyAvatarBg();
     showToast(t('resetDone'), '', '🗑️');
     Sound.click();
 }
@@ -964,6 +1149,15 @@ const CATEGORIES = {
 };
 let activeGameCategory = null;
 let lastOpenedCategory = null;
+
+function playRandomGame() {
+    const allGames = [];
+    Object.values(CATEGORIES).forEach(cat => cat.games.forEach(g => allGames.push(g.id)));
+    if (allGames.length === 0) return;
+    const randomId = allGames[Math.floor(Math.random() * allGames.length)];
+    openGame(randomId);
+    Sound.click(); Haptic.medium();
+}
 
 function switchScreen(hideId, showId) {
     const hideEl = $(hideId); const showEl = $(showId);
@@ -1071,99 +1265,228 @@ function cardHTML(card, small=false, hidden=false) {
     return `<div class="playing-card ${small?'small':''} ${cls}"><span class="rank">${card.r}</span><span class="suit">${card.s}</span></div>`;
 }
 
-/* ===== НОВОГОДНЯЯ НАГРАДА 1 ЯНВАРЯ ===== */
-        function checkNewYearReward() {
-    normalizeProfile();
-    if (profile.gotNY2027) return; // Уже получил
-    
-    // --- ТЕСТОВАЯ ДАТА ---
-    const now = new Date(2027, 0, 1); 
-    // if (now.getMonth() !== 0 || now.getDate() !== 1) return;
-
-    // --- ТЕСТОВЫЙ СТРИК ---
-    profile.streak.lastDate = '2026-12-31'; // Ставим "вчера"
-    profile.streak.count = 5;
-
-    const today = now.toISOString().slice(0, 10);
-    const yesterday = new Date(now.getTime() - 86400000).toISOString().slice(0, 10);
-    
-    const streakSaved = (profile.streak.lastDate === yesterday);
-    const hasStreak = profile.streak.count > 0;
-
-    let rewardText = '';
-    
-    if (streakSaved && hasStreak) {
-        profile.title = 'legenda_ny';
-        profile.frame = 11;
-        rewardText = 'Ты не прерывал стрик и получаешь титул <b>«Легенда Нового Года»</b> и эксклюзивную рамку <b>2027</b>!';
-    } else if (hasStreak) {
-        profile.frame = 11;
-        rewardText = 'Ты получаешь эксклюзивную рамку <b>2027</b> в честь Нового Года!';
-    } else {
-        return; 
-    }
-
-    profile.gotNY2027 = true;
-    saveProfile();
-    renderProfile();
-
-    const modal = $('nyRewardModal');
-    const textEl = $('nyRewardText');
-    
-    // Если модалки нет в HTML, просто покажем тост
-    if (modal && textEl) {
-        textEl.innerHTML = rewardText;
-        modal.style.display = 'flex';
-    } else {
-        showToast('Награда получена!', 'Загляни в профиль', '🎁');
-    }
-    
-    spawnConfetti(); 
-    Sound.win();
-    Haptic.heavy();
-        }
-
-    profile.gotNY2027 = true;
-    saveProfile();
-    renderProfile();
-
-    const modal = $('nyRewardModal');
-    const textEl = $('nyRewardText');
-    if (modal && textEl) {
-        textEl.innerHTML = rewardText;
-        modal.style.display = 'flex';
-        spawnConfetti(); // Большой салют
-        Sound.win();
-        Haptic.heavy();
-    }
-}
-
-function closeNyReward() {
-    const modal = $('nyRewardModal');
-    if (modal) modal.style.display = 'none';
-}
-        /*НОВОГОДНИЙ СТРИК*/
-        function updateNyStreak() {
-    const el = $('nyStreakValue'); 
+function updateNyStreak() {
+    const el = $('nyStreakValue');
     if (!el) return;
-    
-    // Принудительно делаем блок видимым
     const container = $('nyStreak');
     if (container) container.style.display = 'block';
-
     normalizeProfile();
-    el.textContent = profile.streak.count; // Показываем стрик всегда
-        }
+    el.textContent = profile.streak.count;
+}
 
-/* ===== ИНИЦИАЛИЗАЦИЯ ===== */
-updateProfileButton();
-applyLanguage();
-initVolume();
-checkStreak();
-updateNyStreak();
-checkNewYearReward();
-            </script>
-  <script>  
+function afterLoading() {
+    document.body.classList.add('ready');
+    normalizeProfile();
+    if (!profile.onboarded) {
+        setTimeout(() => startOnboarding(), 350);
+    }
+}
+
+const ONB_STEPS = [
+    { sel: '#profileButton', side: 'bottom', titleKey: 'onb1Title', textKey: 'onb1Text' },
+    { sel: '#themeSelect',   side: 'bottom', titleKey: 'onb2Title', textKey: 'onb2Text' },
+    { sel: '#nyStreak',      side: 'top',    titleKey: 'onb3Title', textKey: 'onb3Text' },
+    { sel: '#categoriesScreen .categories-grid', side: 'top', titleKey: 'onb4Title', textKey: 'onb4Text' }
+];
+let onbIndex = 0;
+let onbCurrentTarget = null;
+
+function startOnboarding() {
+    if (profile.onboarded) return;
+    onbIndex = 0;
+    const overlay = $('onboarding');
+    if (!overlay) return;
+    overlay.classList.add('show');
+    showOnboardingStep();
+    Haptic.light();
+}
+function showOnboardingStep() {
+    const step = ONB_STEPS[onbIndex];
+    if (!step) { endOnboarding(true); return; }
+    const target = document.querySelector(step.sel);
+    if (!target) { nextOnboardingStep(); return; }
+    if (onbCurrentTarget) onbCurrentTarget.classList.remove('onb-highlight');
+    onbCurrentTarget = target;
+    target.classList.add('onb-highlight');
+    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+    const popup = $('onbPopup');
+    const label = $('onbStepLabel');
+    const title = $('onbTitle');
+    const text = $('onbText');
+    const nextBtn = $('onbNext');
+    if (label) label.textContent = `${currentLang==='en'?'STEP':'ШАГ'} ${onbIndex+1} / ${ONB_STEPS.length}`;
+    if (title) title.textContent = onbTitleText(step.titleKey);
+    if (text) text.textContent = onbTextText(step.textKey);
+    if (nextBtn) nextBtn.textContent = onbIndex === ONB_STEPS.length-1 ? t('onbDone') : t('onbNext');
+
+    setTimeout(() => positionOnboardingPopup(target, popup, step.side), 50);
+}
+function onbTitleText(key) {
+    const ru = { onb1Title:'Профиль', onb2Title:'Темы', onb3Title:'Стрик', onb4Title:'Игры' };
+    const en = { onb1Title:'Profile', onb2Title:'Themes', onb3Title:'Streak', onb4Title:'Games' };
+    return (currentLang==='en'?en:ru)[key] || key;
+}
+function onbTextText(key) {
+    const ru = {
+        onb1Text:'Здесь твой ник, аватар, рамка и титул. Нажми — откроется кастомизация.',
+        onb2Text:'Меняй тему оформления: авто, новогодняя, тёмная, светлая и другие.',
+        onb3Text:'Заходи каждый день — счётчик стрика растёт. Не пропускай!',
+        onb4Text:'Выбирай категорию: аркады, головоломки, классика или карточные. Удачи!'
+    };
+    const en = {
+        onb1Text:'Your nickname, avatar, frame and title live here. Tap to customize.',
+        onb2Text:'Switch themes: auto, new year, dark, light and more.',
+        onb3Text:'Come back daily — your streak grows. Don\'t miss a day!',
+        onb4Text:'Pick a category: arcade, puzzles, classic or cards. Good luck!'
+    };
+    return (currentLang==='en'?en:ru)[key] || key;
+}
+function positionOnboardingPopup(target, popup, side) {
+    if (!popup) return;
+    const r = target.getBoundingClientRect();
+    const pr = popup.getBoundingClientRect();
+    const margin = 18;
+    let top, left;
+    if (side === 'bottom') top = r.bottom + margin;
+    else top = r.top - pr.height - margin;
+    left = r.left + r.width/2 - pr.width/2;
+    left = Math.max(10, Math.min(window.innerWidth - pr.width - 10, left));
+    top = Math.max(10, Math.min(window.innerHeight - pr.height - 10, top));
+    popup.style.top = top + 'px';
+    popup.style.left = left + 'px';
+}
+function nextOnboardingStep() {
+    Haptic.light();
+    onbIndex++;
+    if (onbIndex >= ONB_STEPS.length) { endOnboarding(true); return; }
+    showOnboardingStep();
+}
+function skipOnboarding() {
+    Haptic.light();
+    endOnboarding(true);
+}
+function endOnboarding(completed) {
+    if (onbCurrentTarget) { onbCurrentTarget.classList.remove('onb-highlight'); onbCurrentTarget = null; }
+    const overlay = $('onboarding'); if (overlay) overlay.classList.remove('show');
+    if (completed) {
+        profile.onboarded = true;
+        saveProfile();
+    }
+}
+window.addEventListener('resize', () => {
+    const overlay = $('onboarding');
+    if (overlay && overlay.classList.contains('show') && onbCurrentTarget) {
+        const step = ONB_STEPS[onbIndex];
+        if (step) positionOnboardingPopup(onbCurrentTarget, $('onbPopup'), step.side);
+    }
+});
+
+// ДОСТИЖЕНИЯ
+const ACHIEVEMENTS = [
+    { id: 'first_game', title: 'Первый шаг', desc: 'Запусти любую игру', icon: '🎮' },
+    { id: 'snake_10', title: 'Змейка-новичок', desc: 'Набери 10 очков в Змейке', icon: '🐍' },
+    { id: 'snake_50', title: 'Змейка-мастер', desc: 'Набери 50 очков в Змейке', icon: '🐍' },
+    { id: 'pong_win', title: 'Теннисист', desc: 'Победи ИИ в Понге', icon: '🏓' },
+    { id: 'flappy_10', title: 'Летчик', desc: 'Пролети 10 труб', icon: '🐤' },
+    { id: 'tetris_1000', title: 'Строитель', desc: 'Набери 1000 очков в Тетрисе', icon: '🧱' },
+    { id: 'ttt_win', title: 'Тактик', desc: 'Победи в Крестиках-ноликах', icon: '❌⭕' }
+];
+
+function checkAchievements(game, score) {
+    normalizeProfile();
+    let unlocked = false;
+    if (!profile.achievements.first_game && profile.gamesPlayed > 0) { profile.achievements.first_game = true; unlocked = true; }
+    if (game === 'snake' && score >= 10 && !profile.achievements.snake_10) { profile.achievements.snake_10 = true; unlocked = true; }
+    if (game === 'snake' && score >= 50 && !profile.achievements.snake_50) { profile.achievements.snake_50 = true; unlocked = true; }
+    if (game === 'pong' && score > 0 && !profile.achievements.pong_win) { profile.achievements.pong_win = true; unlocked = true; }
+    if (game === 'flappy' && score >= 10 && !profile.achievements.flappy_10) { profile.achievements.flappy_10 = true; unlocked = true; }
+    if (game === 'tetris' && score >= 1000 && !profile.achievements.tetris_1000) { profile.achievements.tetris_1000 = true; unlocked = true; }
+    if (game === 'ttt' && score > 0 && !profile.achievements.ttt_win) { profile.achievements.ttt_win = true; unlocked = true; }
+
+    if (unlocked) {
+        saveProfile();
+        Sound.win();
+        spawnConfetti();
+        showToast('Достижение получено!', 'Проверь вкладку 🏆', '🏆');
+    }
+}
+
+function openAchievements() {
+    const modal = $('achievementsModal');
+    if (modal) modal.style.display = 'flex';
+    const list = $('achievementsList');
+    if (!list) return;
+    list.innerHTML = '';
+    normalizeProfile();
+    ACHIEVEMENTS.forEach(ach => {
+        const isUnlocked = !!profile.achievements[ach.id];
+        const div = document.createElement('div');
+        div.className = 'record-row';
+        div.style.opacity = isUnlocked ? '1' : '0.4';
+        div.innerHTML = `
+            <div style="display:flex; align-items:center; gap:10px;">
+                <span style="font-size:24px;">${ach.icon}</span>
+                <div>
+                    <div style="font-weight:800; font-size:14px;">${ach.title}</div>
+                    <div style="font-size:11px; color:var(--muted);">${ach.desc}</div>
+                </div>
+            </div>
+            <span style="color:var(--accent); font-size:18px;">${isUnlocked ? '✅' : '🔒'}</span>
+        `;
+        list.appendChild(div);
+    });
+}
+function hideAchievements() {
+    const m = $('achievementsModal');
+    if (m) m.style.display = 'none';
+}
+
+function runLoadingScreen() {
+    const screen = $('loadingScreen');
+    const bar = $('loadingBar');
+    const pct = $('loadingPercent');
+    if (!screen || !bar) { afterLoading(); return; }
+    let progress = 0;
+    let finished = false;
+    const finish = () => {
+        if (finished) return;
+        finished = true;
+        bar.style.width = '100%';
+        if (pct) pct.textContent = '100%';
+        setTimeout(() => {
+            screen.classList.add('done');
+            setTimeout(() => { screen.style.display = 'none'; afterLoading(); }, 550);
+        }, 220);
+    };
+    const step = () => {
+        if (finished) return;
+        progress += Math.random() * 12 + 4;
+        if (progress >= 100) { progress = 100; }
+        bar.style.width = progress + '%';
+        if (pct) pct.textContent = Math.floor(progress) + '%';
+        if (progress < 100) setTimeout(step, 90 + Math.random() * 80);
+        else finish();
+    };
+    setTimeout(step, 200);
+    setTimeout(finish, 2600);
+}
+
+try { updateProfileButton(); } catch(e) { console.error(e); }
+try { applyLanguage(); } catch(e) { console.error(e); }
+try { initVolume(); } catch(e) { console.error(e); }
+try { checkStreak(); } catch(e) { console.error(e); }
+try { updateNyStreak(); } catch(e) { console.error(e); }
+try { applyAvatarBg(); } catch(e) { console.error(e); }
+try { applySnowSetting(); } catch(e) { console.error(e); }
+try { runLoadingScreen(); } catch(e) { console.error(e); }
+</script>
+</body>
+</html>
+
+<script>
+let snakePaused=false, dodgePaused=false, flappyPaused=false, doodlePaused=false, pongPaused=false, breakoutPaused=false, memoryPaused=false, grid2048Paused=false, tttPaused=false;
+
 /* ---------- NEON SNAKE ---------- */
 let snakeInterval=null, snake=[], snakeDir={x:1,y:0}, snakeNextDir={x:1,y:0}, snakeFood={x:10,y:10}, snakeScore=0, snakeOver=false, snakeCanvas=null, snakeCtx=null;
 const SNAKE_SIZE=20;
@@ -2027,8 +2350,8 @@ function isP15Solved() {
     for (let i=0;i<15;i++) if (p15Board[i] !== i+1) return false;
     return true;
 }
-    </script>
-<script>
+            </script>
+            <script>
 let snakePaused=false, dodgePaused=false, flappyPaused=false, doodlePaused=false, pongPaused=false, breakoutPaused=false, memoryPaused=false, grid2048Paused=false, tttPaused=false;
 
 /* ---------- NEON SNAKE ---------- */
@@ -2806,6 +3129,94 @@ function drawBreakout() {
     if (breakoutPaused && !breakoutOver) { ctx.fillStyle='rgba(0,0,0,.65)'; ctx.fillRect(0,0,BREAKOUT_W,BREAKOUT_H); ctx.fillStyle='white'; ctx.textAlign='center'; ctx.font='bold 28px Arial'; ctx.fillText(t('pause').toUpperCase(),BREAKOUT_W/2,BREAKOUT_H/2); }
     if (breakoutOver) { ctx.fillStyle='rgba(0,0,0,.65)'; ctx.fillRect(0,0,BREAKOUT_W,BREAKOUT_H); ctx.fillStyle='white'; ctx.textAlign='center'; ctx.font='bold 30px Arial'; ctx.fillText(breakoutWon?'YOU WIN!':'GAME OVER',BREAKOUT_W/2,BREAKOUT_H/2); }
 }
+
+/* ---------- 15-PUZZLE (ПЯТНАШКИ) ---------- */
+let p15Board=[], p15Moves=0, p15Started=false, p15Timer=null, p15Seconds=0, p15Over=false;
+function startPuzzle15() {
+    clearInterval(p15Timer); p15Moves=0; p15Seconds=0; p15Started=false; p15Over=false;
+    $('gamePanel').innerHTML = `
+        <div class="gamehead"><h2>🔢 Пятнашки</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
+        <div class="center">
+            <div class="game-stats">
+                <span>Ходы: <b class="score" id="p15Moves">0</b></span>
+                <span>Время: <b class="score" id="p15Time">00:00</b></span>
+            </div>
+            <div id="p15Board" style="width:min(100%,340px);aspect-ratio:1;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:20px auto;background:rgba(0,0,0,.2);padding:8px;border-radius:16px;border:1px solid var(--line)"></div>
+            <p class="hint" id="p15Hint">Нажми на плитку рядом с пустой клеткой, чтобы поменять их местами.</p>
+            <button class="btn" onclick="startPuzzle15()">${t('newGame')}</button>
+        </div>`;
+    p15Board = [...Array(15).keys()].map(i=>i+1); p15Board.push(0);
+    for (let i=0;i<100;i++) {
+        const emptyIdx = p15Board.indexOf(0);
+        const valid = p15GetValidMoves(emptyIdx);
+        const move = valid[Math.floor(Math.random()*valid.length)];
+        [p15Board[emptyIdx], p15Board[move]] = [p15Board[move], p15Board[emptyIdx]];
+    }
+    if (isP15Solved()) startPuzzle15();
+    renderP15();
+    cleanupGame = () => clearInterval(p15Timer);
+}
+function p15GetValidMoves(emptyIdx) {
+    const moves = [];
+    const r = Math.floor(emptyIdx/4), c = emptyIdx%4;
+    if (r > 0) moves.push(emptyIdx - 4);
+    if (r < 3) moves.push(emptyIdx + 4);
+    if (c > 0) moves.push(emptyIdx - 1);
+    if (c < 3) moves.push(emptyIdx + 1);
+    return moves;
+}
+function renderP15() {
+    const board = $('p15Board'); if (!board) return;
+    board.innerHTML = '';
+    p15Board.forEach((num, i) => {
+        const tile = document.createElement('button');
+        tile.className = 'p15-tile';
+        tile.style.cssText = 'aspect-ratio:1;border-radius:10px;font-size:clamp(18px,5vw,28px);font-weight:900;cursor:pointer;border:none;transition:all .15s;display:grid;place-items:center;';
+        if (num === 0) {
+            tile.style.background = 'rgba(0,0,0,.3)'; tile.style.boxShadow = 'inset 0 0 10px rgba(0,0,0,.5)';
+            tile.style.cursor = 'default';
+        } else {
+            tile.style.background = 'linear-gradient(135deg,var(--accent),var(--accent2))';
+            tile.style.color = '#071321';
+            tile.style.boxShadow = '0 2px 6px rgba(0,0,0,.3)';
+        }
+        tile.textContent = num || '';
+        if (num !== 0) tile.onclick = () => p15Move(i);
+        board.appendChild(tile);
+    });
+    if ($('p15Moves')) $('p15Moves').textContent = p15Moves;
+}
+function p15Move(idx) {
+    if (p15Over) return;
+    const emptyIdx = p15Board.indexOf(0);
+    if (!p15GetValidMoves(emptyIdx).includes(idx)) return;
+    [p15Board[emptyIdx], p15Board[idx]] = [p15Board[idx], p15Board[emptyIdx]];
+    p15Moves++;
+    Sound.move(); Haptic.light();
+    if (!p15Started) {
+        p15Started = true;
+        p15Timer = setInterval(() => {
+            p15Seconds++;
+            if ($('p15Time')) $('p15Time').textContent = String(Math.floor(p15Seconds/60)).padStart(2,'0')+':'+String(p15Seconds%60).padStart(2,'0');
+        }, 1000);
+    }
+    renderP15();
+    if (isP15Solved()) {
+        p15Over = true; clearInterval(p15Timer);
+        Sound.win(); Haptic.heavy(); spawnConfetti();
+        $('p15Hint').textContent = `🎉 Победа! ${p15Moves} ходов за ${p15Seconds} сек.`;
+        const currentRecord = profile.records.puzzle15;
+        if (!currentRecord || p15Moves < currentRecord) {
+            profile.records.puzzle15 = p15Moves;
+            saveProfile();
+            showToast('Новый рекорд!', `Пятнашки — ${p15Moves} ходов`);
+        }
+    }
+}
+function isP15Solved() {
+    for (let i=0;i<15;i++) if (p15Board[i] !== i+1) return false;
+    return true;
+}
 </script>
 <script>
 /* ===== ПОКЕР (ТЕХАССКИЙ ХОЛДЕМ) ===== */
@@ -3255,7 +3666,6 @@ function durakAIPickAttack() {
 }
 function durakAIPickAttackSmart() {
     const st = durakState;
-    // Ищем карту младшего ранга, но не козырную, если возможно
     let best = 0, bestScore = 999;
     for (let i = 0; i < st.hands.ai.length; i++) {
         const c = st.hands.ai[i];
@@ -3270,7 +3680,6 @@ function durakAIPickDefendSmart(undefended) {
     const valid = [];
     st.hands.ai.forEach((c, i) => { if (durakCanBeat(undefended.attack, c)) valid.push({c, i}); });
     if (!valid.length) return -1;
-    // Бьём старшей картой той же масти, если возможно, чтобы не тратить козырь
     const sameSuit = valid.filter(v => v.c.s === undefended.attack.s);
     if (sameSuit.length) { sameSuit.sort((a,b)=>rankValue(a.c.r)-rankValue(b.c.r)); return sameSuit[0].i; }
     const trumps = valid.filter(v => v.c.s === st.trump);
@@ -3405,7 +3814,6 @@ function kozAITurn() {
     kozAdvanceTurn();
 }
 function kozAIPickLeadSmart(hand, st) {
-    // Смарт-ИИ ходит с младшей некозырной карты, если есть, чтобы сохранить козырь
     const nonTrump = hand.filter(c => c.s !== st.trump);
     if (nonTrump.length) return nonTrump.reduce((a,b)=>rankValue(a.r) < rankValue(b.r) ? a : b);
     return hand.reduce((a,b)=>rankValue(a.r) < rankValue(b.r) ? a : b);
@@ -3446,7 +3854,8 @@ function kozAdvanceTurn() {
 updateProfileButton();
 applyLanguage();
 initVolume();
-checkStreak(); // Проверяем стрик при загрузке
+checkStreak();
+updateNyStreak();
 </script>
 </body>
     </html>
