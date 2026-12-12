@@ -561,8 +561,8 @@ input:checked + .slider:before{transform:translateX(20px)}
         </div>
         <div id="achievementsList" style="display:grid; gap:10px;"></div>
     </div>
-                </div>
-<script>
+</div>
+    <script>
 const $ = id => document.getElementById(id);
 let activeGame = null;
 let cleanupGame = null;
@@ -1501,6 +1501,7 @@ function sanitizeTree(d) {
     const clamp = (n,a,b) => Math.min(b, Math.max(a, Number(n) || 0));
     return {
         v: 1,
+        t: Number(d.t) || 0,
         tree: TREE_COLORS[d.tree] ? d.tree : 'classic',
         items: d.items.slice(0,150)
             .filter(i => i && TREE_TYPES.includes(i.type) && typeof i.kind === 'string')
@@ -1520,7 +1521,8 @@ function getTree() {
     try { return sanitizeTree(JSON.parse(localStorage.getItem(treeKey()))); } catch(e) { return null; }
 }
 function openTreeEditor() {
-    let url = TREE_HOST + '?user=' + encodeURIComponent(profile.nickname);
+    let url = TREE_HOST + '?user=' + encodeURIComponent(profile.nickname)
+        + '&back=' + encodeURIComponent(location.origin + '/');
     const tr = getTree();
     if (tr) url += '#tree=' + packTree(tr);
     Haptic.light();
@@ -1560,8 +1562,45 @@ function renderTree() {
 function deleteMyTree() {
     if (!confirm('Удалить твою ёлку?')) return;
     try { localStorage.removeItem(treeKey()); } catch(e){}
+    bridgeCall({ type: 'del' });
     renderTree();
     Haptic.medium();
+}
+
+// Мост к поддомену редактора: общее хранилище ёлки для fladegames.dpdns.org и beta.*
+function bridgeCall(msg, cb) {
+    try {
+        const fr = document.createElement('iframe');
+        fr.style.display = 'none';
+        let done = false;
+        const finish = (data) => {
+            if (done) return; done = true;
+            window.removeEventListener('message', onMsg);
+            fr.remove();
+            if (cb) cb(data);
+        };
+        const onMsg = (e) => {
+            if (e.origin !== TREE_HOST.replace(/\/$/, '')) return;
+            finish(e.data);
+        };
+        window.addEventListener('message', onMsg);
+        fr.onload = () => { try { fr.contentWindow.postMessage(msg, TREE_HOST.replace(/\/$/, '')); } catch(e) { finish(null); } };
+        fr.src = TREE_HOST + 'bridge.html?user=' + encodeURIComponent(profile.nickname);
+        document.body.appendChild(fr);
+        setTimeout(() => finish(null), 4000);
+    } catch(e) { if (cb) cb(null); }
+}
+function syncTreeFromBridge() {
+    bridgeCall({ type: 'get' }, (res) => {
+        if (!res || res.type !== 'tree') return;
+        const remote = sanitizeTree(res.data);
+        if (!remote) return;
+        const local = getTree();
+        if (!local || remote.t > local.t) {
+            try { localStorage.setItem(treeKey(), JSON.stringify(remote)); } catch(e){}
+            renderTree();
+        }
+    });
 }
 function importTreeFromHash() {
     const m = location.hash.match(/^#tree=([\w-]+)$/);
@@ -1611,6 +1650,7 @@ try { applyAvatarBg(); } catch(e) { console.error(e); }
 try { applySnowSetting(); } catch(e) { console.error(e); }
 try { importTreeFromHash(); } catch(e) { console.error(e); }
 try { runLoadingScreen(); } catch(e) { console.error(e); }
+try { syncTreeFromBridge(); } catch(e) { console.error(e); }
 </script>
 </body>
 </html>
