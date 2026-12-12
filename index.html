@@ -258,6 +258,13 @@ input:checked + .slider:before{transform:translateX(20px)}
 .avatar-choice.selected, .avatar-frame-preview.selected {border: 2px solid var(--accent) !important;box-shadow: 0 0 0 2px var(--accent), 0 0 14px rgba(85,214,194,.6) !important;transform: scale(1.08);}
 .profile-title { display: inline-block; margin-top: 4px; padding: 2px 10px; background: linear-gradient(135deg, rgba(255,219,112,.2), rgba(255,100,124,.2)); border: 1px solid #ffdb70; border-radius: 12px; font-size: 10px; font-weight: 900; color: #ffdb70; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 0 8px rgba(255,219,112,.4); }
 
+/* ===== Ёлка (v4.0.0) ===== */
+.tree-box{margin:12px 0 22px}
+.tree-preview{container-type:inline-size;position:relative;width:min(100%,260px);aspect-ratio:3/4;margin:0 auto 12px;background:linear-gradient(#10243d,#1b3a5c);border-radius:14px;overflow:hidden;border:1px solid var(--line);display:none}
+.tree-preview svg{position:absolute;inset:0;width:100%;height:100%}
+.tree-preview .it{position:absolute;transform:translate(-50%,-50%);font-size:calc(8cqw * var(--s));line-height:1;white-space:nowrap}
+.tree-empty{text-align:center;color:var(--muted);font-size:14px;margin-bottom:12px}
+
 #loadingScreen{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:radial-gradient(ellipse at 50% 0%,#17486a 0%,transparent 65%),linear-gradient(145deg,#071321,#0b2031 55%,#102b3c);color:#edf6ff;transition:opacity .5s ease, visibility .5s ease}
 #loadingScreen.done{opacity:0;visibility:hidden;pointer-events:none}
 .loading-logo{font-size:clamp(34px,9vw,58px);font-weight:900;letter-spacing:2px;text-align:center;animation:logoPulse 1.6s ease-in-out infinite}
@@ -357,6 +364,7 @@ input:checked + .slider:before{transform:translateX(20px)}
         <h1>Играй. <span>Побеждай.</span></h1>
         <p>Выбери категорию и начни играть.</p>
         <button class="btn" onclick="playRandomGame()" style="margin-top:15px;">🎲 Случайная игра</button>
+        <button class="btn" id="treeBtn" onclick="openTreeEditor()" style="margin-top:15px;">🎄 Создать ёлку</button>
     </section>
     <main>
         <div id="categoriesScreen" class="screen">
@@ -396,7 +404,7 @@ input:checked + .slider:before{transform:translateX(20px)}
         </div>
         <div id="gamePanel" class="card screen"></div>
     </main>
-    <div class="footer">FLADE GAMES © 2026 · v3.6.6 · Разработано: Kap Team</div>
+    <div class="footer">FLADE GAMES © 2026 · v4.0.0 · Разработано: Kap Team</div>
 </div>
 <div class="modal" id="aboutModal" onclick="if(event.target===this)hideAbout()">
     <div class="modal-content">
@@ -408,7 +416,8 @@ input:checked + .slider:before{transform:translateX(20px)}
             <li>Tetris</li><li>Doodle Jump</li><li>Крестики-нолики</li><li>Пинг понг</li><li>Arkanoid</li><li>Пятнашки</li>
             <li>Покер (Холдем)</li><li>Дурак</li><li>Козёл</li>
         </ul>
-        <p><b>Version:</b> 3.6.6</p>
+        <p><b>Новое в 4.0.0:</b> 🎄 редактор новогодних ёлок и раздел «Моя ёлка» в профиле.</p>
+        <p><b>Version:</b> 4.0.0</p>
         <button class="btn" onclick="hideAbout()">Закрыть</button>
     </div>
 </div>
@@ -463,6 +472,15 @@ input:checked + .slider:before{transform:translateX(20px)}
             <div class="stat-box"><span class="stat-number" id="gamesPlayed">0</span><span class="stat-label">Запусков</span></div>
             <div class="stat-box"><span class="stat-number" id="recordsCount">0</span><span class="stat-label">Рекордов</span></div>
             <div class="stat-box"><span class="stat-number" id="streakValue">0</span><span class="stat-label">Дней подряд</span></div>
+        </div>
+        <h3>🎄 Моя ёлка</h3>
+        <div class="tree-box">
+            <div class="tree-preview" id="treePreview"></div>
+            <div class="tree-empty" id="treeEmpty">Ёлки пока нет. Создай её в редакторе!</div>
+            <div class="profile-io">
+                <button class="btn secondary" id="treeEditBtn" onclick="openTreeEditor()">🎄 Создать ёлку</button>
+                <button class="btn danger" id="treeDelBtn" onclick="deleteMyTree()" style="display:none">🗑️ Удалить</button>
+            </div>
         </div>
         <h3>Мои рекорды</h3>
         <div class="records-list" id="recordsList"></div>
@@ -543,13 +561,13 @@ input:checked + .slider:before{transform:translateX(20px)}
         </div>
         <div id="achievementsList" style="display:grid; gap:10px;"></div>
     </div>
-</div>
-    <script>
+                </div>
+<script>
 const $ = id => document.getElementById(id);
 let activeGame = null;
 let cleanupGame = null;
 
-const APP_VERSION = '3.6.6';
+const APP_VERSION = '4.0.0';
 
 const Haptic = {
     light: () => { try { if (navigator.vibrate) navigator.vibrate(40); } catch(e){} },
@@ -907,6 +925,8 @@ function renderProfile() {
         if ($('aiToggle')) $('aiToggle').checked = !!profile.settings.smartAI;
         if ($('snowToggle')) $('snowToggle').checked = profile.settings.snow !== false;
 
+        try { renderTree(); } catch(e) { console.error('renderTree error:', e); }
+
         const entries = Object.entries(profile.records).filter(([,v]) => Number.isFinite(v));
         if ($('recordsCount')) $('recordsCount').textContent = entries.length;
 
@@ -929,7 +949,19 @@ function renderProfile() {
 function saveNickname() {
     const v = $('nicknameInput') ? $('nicknameInput').value.trim().slice(0,20) : '';
     if (!v) return;
+    const oldTreeKey = treeKey();
     profile.nickname = v;
+    // ёлка привязана к нику: переносим под новое имя
+    try {
+        const newTreeKey = treeKey();
+        if (oldTreeKey !== newTreeKey) {
+            const raw = localStorage.getItem(oldTreeKey);
+            if (raw && localStorage.getItem(newTreeKey) === null) {
+                localStorage.setItem(newTreeKey, raw);
+                localStorage.removeItem(oldTreeKey);
+            }
+        }
+    } catch(e){}
     saveProfile(); renderProfile(); Haptic.light();
 }
 function toggleAI(checked) { profile.settings.smartAI = checked; saveProfile(); Haptic.light(); }
@@ -1277,6 +1309,12 @@ function updateNyStreak() {
 function afterLoading() {
     document.body.classList.add('ready');
     normalizeProfile();
+    if (pendingTreeOpen) {
+        pendingTreeOpen = false;
+        showToast('Ёлка сохранена!', 'Она в твоём профиле', '🎄');
+        openProfile();
+        return;
+    }
     if (!profile.onboarded) {
         setTimeout(() => startOnboarding(), 350);
     }
@@ -1442,6 +1480,98 @@ function hideAchievements() {
     if (m) m.style.display = 'none';
 }
 
+// ===== ЁЛКА (v4.0.0) =====
+// Редактор живёт на поддомене, localStorage у сайтов раздельный,
+// поэтому данные ездят через #tree=<base64url(JSON)> в обе стороны.
+// Здесь ёлка хранится под ключом flade-tree-<ник> (сбрасывается вместе с профилем).
+const TREE_HOST = 'https://tree.fladegames.dpdns.org/';
+const TREE_COLORS = { classic:['#1e7a3a','#2a9d4f'], snowy:['#1b6b36','#f4f8ff'], spruce:['#1f5f6b','#2f8aa0'] };
+const TREE_TYPES = ['ornament','garland','star','gift'];
+let pendingTreeOpen = false;
+
+function treeKey() { return 'flade-tree-' + profile.nickname; }
+
+function packTree(obj) {
+    const bytes = new TextEncoder().encode(JSON.stringify(obj));
+    let bin = ''; bytes.forEach(c => bin += String.fromCharCode(c));
+    return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function sanitizeTree(d) {
+    if (!d || d.v !== 1 || !Array.isArray(d.items)) return null;
+    const clamp = (n,a,b) => Math.min(b, Math.max(a, Number(n) || 0));
+    return {
+        v: 1,
+        tree: TREE_COLORS[d.tree] ? d.tree : 'classic',
+        items: d.items.slice(0,150)
+            .filter(i => i && TREE_TYPES.includes(i.type) && typeof i.kind === 'string')
+            .map((i,n) => ({ id: n+1, type: i.type, kind: i.kind.slice(0,16),
+                x: clamp(i.x,0,1), y: clamp(i.y,0,1), s: clamp(i.s,.4,3) }))
+    };
+}
+function unpackTree(str) {
+    try {
+        str = str.replace(/-/g,'+').replace(/_/g,'/');
+        while (str.length % 4) str += '=';
+        const bytes = Uint8Array.from(atob(str), c => c.charCodeAt(0));
+        return sanitizeTree(JSON.parse(new TextDecoder().decode(bytes)));
+    } catch(e) { return null; }
+}
+function getTree() {
+    try { return sanitizeTree(JSON.parse(localStorage.getItem(treeKey()))); } catch(e) { return null; }
+}
+function openTreeEditor() {
+    let url = TREE_HOST + '?user=' + encodeURIComponent(profile.nickname);
+    const tr = getTree();
+    if (tr) url += '#tree=' + packTree(tr);
+    Haptic.light();
+    location.href = url;
+}
+function treeSVG(name) {
+    const [c1,c2] = TREE_COLORS[name] || TREE_COLORS.classic;
+    const layer = (y,w,h,c) => `<polygon points="${150-w/2},${y+h} 150,${y} ${150+w/2},${y+h}" fill="${c}"/>`;
+    return `<svg viewBox="0 0 300 400"><rect x="135" y="340" width="30" height="40" fill="#6b4226"/>${layer(230,240,120,c1)}${layer(140,190,120,c2)}${layer(60,140,110,c1)}${name==='snowy'?'<polygon points="90,340 150,300 210,340" fill="#fff" opacity=".35"/>':''}</svg>`;
+}
+function renderTree() {
+    const box = $('treePreview'), empty = $('treeEmpty'), del = $('treeDelBtn'), edit = $('treeEditBtn');
+    if (!box) return;
+    const tr = getTree();
+    if (!tr) {
+        box.style.display = 'none'; box.innerHTML = '';
+        if (empty) empty.style.display = 'block';
+        if (del) del.style.display = 'none';
+        if (edit) edit.textContent = '🎄 Создать ёлку';
+        return;
+    }
+    box.innerHTML = treeSVG(tr.tree);
+    tr.items.forEach(it => {
+        const el = document.createElement('div');
+        el.className = 'it';
+        el.textContent = it.kind;
+        el.style.left = (it.x*100) + '%';
+        el.style.top = (it.y*100) + '%';
+        el.style.setProperty('--s', it.s);
+        box.appendChild(el);
+    });
+    box.style.display = 'block';
+    if (empty) empty.style.display = 'none';
+    if (del) del.style.display = '';
+    if (edit) edit.textContent = '✏️ Редактировать';
+}
+function deleteMyTree() {
+    if (!confirm('Удалить твою ёлку?')) return;
+    try { localStorage.removeItem(treeKey()); } catch(e){}
+    renderTree();
+    Haptic.medium();
+}
+function importTreeFromHash() {
+    const m = location.hash.match(/^#tree=([\w-]+)$/);
+    if (!m) return;
+    const tr = unpackTree(m[1]);
+    try { history.replaceState(null, '', location.pathname + location.search); } catch(e){}
+    if (!tr) return;
+    try { localStorage.setItem(treeKey(), JSON.stringify(tr)); pendingTreeOpen = true; } catch(e){}
+}
+
 function runLoadingScreen() {
     const screen = $('loadingScreen');
     const bar = $('loadingBar');
@@ -1479,6 +1609,7 @@ try { checkStreak(); } catch(e) { console.error(e); }
 try { updateNyStreak(); } catch(e) { console.error(e); }
 try { applyAvatarBg(); } catch(e) { console.error(e); }
 try { applySnowSetting(); } catch(e) { console.error(e); }
+try { importTreeFromHash(); } catch(e) { console.error(e); }
 try { runLoadingScreen(); } catch(e) { console.error(e); }
 </script>
 </body>
