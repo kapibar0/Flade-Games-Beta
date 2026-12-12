@@ -561,7 +561,7 @@ input:checked + .slider:before{transform:translateX(20px)}
         </div>
         <div id="achievementsList" style="display:grid; gap:10px;"></div>
     </div>
-</div>
+                </div>
     <script>
 const $ = id => document.getElementById(id);
 let activeGame = null;
@@ -1522,7 +1522,8 @@ function getTree() {
 }
 function openTreeEditor() {
     let url = TREE_HOST + '?user=' + encodeURIComponent(profile.nickname)
-        + '&back=' + encodeURIComponent(location.origin + '/');
+        + '&back=' + encodeURIComponent(location.origin + '/')
+        + '&lang=' + currentLang;
     const tr = getTree();
     if (tr) url += '#tree=' + packTree(tr);
     Haptic.light();
@@ -1530,8 +1531,42 @@ function openTreeEditor() {
 }
 function treeSVG(name) {
     const [c1,c2] = TREE_COLORS[name] || TREE_COLORS.classic;
-    const layer = (y,w,h,c) => `<polygon points="${150-w/2},${y+h} 150,${y} ${150+w/2},${y+h}" fill="${c}"/>`;
-    return `<svg viewBox="0 0 300 400"><rect x="135" y="340" width="30" height="40" fill="#6b4226"/>${layer(230,240,120,c1)}${layer(140,190,120,c2)}${layer(60,140,110,c1)}${name==='snowy'?'<polygon points="90,340 150,300 210,340" fill="#fff" opacity=".35"/>':''}</svg>`;
+    const tier = (y,w,h,c) => `<polygon points="${150-w/2},${y+h} 150,${y} ${150+w/2},${y+h}" fill="${c}"/>`;
+    const cap = (y,w,h,f) => {
+        const hw = w/2*f, ry = y + h*f, sw = hw/2;
+        let d = `M150 ${y-1} L${150+hw} ${ry}`;
+        for (let i=0;i<4;i++) d += ` q${-sw/2} 9 ${-sw} 0`;
+        return `<path d="${d} Z" fill="#f7fbff" stroke="#d3e6f7" stroke-width="1"/>`;
+    };
+    let svg = `<svg viewBox="0 0 300 400"><rect x="135" y="340" width="30" height="40" fill="#6b4226"/>`
+        + tier(230,240,120,c1) + tier(140,190,120,c2) + tier(60,140,110,c1);
+    if (name === 'snowy') {
+        svg += cap(230,240,120,.55) + cap(140,190,120,.55) + cap(60,140,110,.6);
+        svg += `<ellipse cx="150" cy="384" rx="125" ry="13" fill="#eaf4ff"/>`
+            +  `<ellipse cx="90" cy="378" rx="30" ry="8" fill="#f7fbff"/><ellipse cx="215" cy="379" rx="34" ry="9" fill="#f7fbff"/>`
+            +  `<circle cx="60" cy="90" r="2" fill="#fff" opacity=".8"/><circle cx="245" cy="140" r="2.4" fill="#fff" opacity=".8"/>`
+            +  `<circle cx="40" cy="220" r="1.8" fill="#fff" opacity=".7"/><circle cx="262" cy="260" r="2" fill="#fff" opacity=".7"/>`;
+    }
+    return svg + `</svg>`;
+}
+function garlandSVG(kind) {
+    const pal = { 'g-warm':['#ffd54a','#ffb300','#fff2a8'],
+                  'g-color':['#ff4d4d','#ffd54a','#4ddb6b','#4da6ff'],
+                  'g-ice':['#bfe9ff','#ffffff','#8fd3ff'] }[kind];
+    if (!pal) return null;
+    const P0=[2,4], P1=[50,26], P2=[98,4];
+    let b = '';
+    for (let i=1;i<=9;i++) {
+        const tt=i/10, u=1-tt;
+        const x = u*u*P0[0] + 2*u*tt*P1[0] + tt*tt*P2[0];
+        const y = u*u*P0[1] + 2*u*tt*P1[1] + tt*tt*P2[1];
+        const c = pal[i % pal.length];
+        b += `<rect x="${x-1}" y="${y}" width="2" height="2.6" rx=".6" fill="#3a3a3a"/>`
+           + `<circle cx="${x}" cy="${y+5}" r="4.4" fill="${c}" opacity=".28"/>`
+           + `<ellipse cx="${x}" cy="${y+5}" rx="2" ry="2.8" fill="${c}"/>`;
+    }
+    return `<svg viewBox="0 0 100 26" style="width:7em;height:1.82em;display:block;overflow:visible">`
+         + `<path d="M${P0} Q${P1} ${P2}" fill="none" stroke="#2f2f2f" stroke-width="1.2" stroke-linecap="round"/>${b}</svg>`;
 }
 function renderTree() {
     const box = $('treePreview'), empty = $('treeEmpty'), del = $('treeDelBtn'), edit = $('treeEditBtn');
@@ -1548,7 +1583,8 @@ function renderTree() {
     tr.items.forEach(it => {
         const el = document.createElement('div');
         el.className = 'it';
-        el.textContent = it.kind;
+        const g = it.type === 'garland' ? garlandSVG(it.kind) : null;
+        if (g) el.innerHTML = g; else el.textContent = it.kind;
         el.style.left = (it.x*100) + '%';
         el.style.top = (it.y*100) + '%';
         el.style.setProperty('--s', it.s);
