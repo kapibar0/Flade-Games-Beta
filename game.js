@@ -2681,6 +2681,8 @@ function applyVersionEverywhere() {
     if (menuVer) menuVer.textContent = `PRE-ALPHA // VERSION ${APP_VERSION}`;
     const settingsVer = document.querySelector('.settings-version');
     if (settingsVer) settingsVer.textContent = `BV // ${APP_VERSION}`;
+const footerVersion = $('footerVersion');
+if (footerVersion) footerVersion.textContent = `v${APP_VERSION}`;
 }
 
 applyVersionEverywhere();
