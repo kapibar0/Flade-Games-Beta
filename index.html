@@ -404,7 +404,7 @@ input:checked + .slider:before{transform:translateX(20px)}
         </div>
         <div id="gamePanel" class="card screen"></div>
     </main>
-    <div class="footer">FLADE GAMES © 2026 · v4.0.0 · Разработано: Kap Team</div>
+    <div class="footer" id="footerText">FLADE GAMES © 2026 · <span id="footerVersion"></span> · Разработано: Kap Team</div>
 </div>
 <div class="modal" id="aboutModal" onclick="if(event.target===this)hideAbout()">
     <div class="modal-content">
@@ -416,8 +416,8 @@ input:checked + .slider:before{transform:translateX(20px)}
             <li>Tetris</li><li>Doodle Jump</li><li>Крестики-нолики</li><li>Пинг понг</li><li>Arkanoid</li><li>Пятнашки</li>
             <li>Покер (Холдем)</li><li>Дурак</li><li>Козёл</li>
         </ul>
-        <p><b>Новое в 4.0.0:</b> 🎄 редактор новогодних ёлок и раздел «Моя ёлка» в профиле.</p>
-        <p><b>Version:</b> 4.0.0</p>
+      
+        <p><b>Version:</b> <span id="aboutVersion"></span></p>
         <button class="btn" onclick="hideAbout()">Закрыть</button>
     </div>
 </div>
