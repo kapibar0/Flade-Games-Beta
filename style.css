@@ -680,21 +680,38 @@ input:checked + .slider:before { transform: translateX(20px); }
 .wordle-cell.correct { background: #2e9e6b; border-color: #2e9e6b; color: #fff; }
 .wordle-cell.present { background: #c9a227; border-color: #c9a227; color: #fff; }
 .wordle-cell.absent  { background: rgba(120, 120, 120, .35); border-color: rgba(120, 120, 120, .35); color: #fff; }
-.wordle-keyboard { display: flex; flex-direction: column; gap: 6px; margin: 14px auto; max-width: 420px; }
-.wordle-keyboard-row { display: flex; justify-content: center; gap: 4px; }
+.wordle-keyboard {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 14px auto;
+    width: 100%;
+    max-width: 100%;
+    padding: 0 4px;
+}
+.wordle-keyboard-row {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+}
 .wordle-key {
-    min-width: 28px;
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 40px;
     height: 42px;
-    padding: 0 6px;
+    padding: 0;
     border-radius: 8px;
     border: 1px solid var(--line);
     background: var(--panel);
     color: var(--text);
     font-weight: 800;
-    font-size: 13px;
+    font-size: clamp(11px, 3.2vw, 14px);
     cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
-.wordle-key:active { transform: scale(.94); }
 
 .checkers-board {
     width: min(100%, 400px);
