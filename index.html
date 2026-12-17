@@ -1,12 +1,14 @@
 <!DOCTYPE html>
 <html lang="ru">
-<head>
+<head>   
 <meta charset="UTF-8">
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Flade Games</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-theme="newyear">
+<script>try{var __t=localStorage.getItem("flade-theme-v200");if(__t){if(__t==="auto")__t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.body.dataset.theme=__t}}catch(e){}</script>
 
 <div id="loadingScreen">
     <div class="loading-logo">FLADE <span>GAMES</span></div>
@@ -57,6 +59,7 @@
             <div class="divider-v"></div>
             <button class="icon-btn" id="soundBtn" onclick="toggleSound()" aria-label="Звук" title="Звук">🔊</button>
             <button class="icon-btn" onclick="showAbout()" aria-label="About" title="About">❓</button>
+            <button id="fullscreenBtn" class="icon-btn" onclick="toggleFullscreen()" title="На весь экран">⛶</button>
             <div class="divider-v"></div>
             <select class="select-compact" id="langSelect" aria-label="Язык / Language">
                 <option value="ru">RU</option>
@@ -72,6 +75,8 @@
                 <option value="cyberpunk">🌆 Cyberpunk</option>
                 <option value="retro">📼 Retro</option>
                 <option value="forest">🌲 Forest</option>
+                <option value="toxic" disabled>☢ Toxic (650 🪙)</option>
+                <option value="dracula" disabled>🧛 Dracula (700 🪙)</option>
             </select>
         </div>
     </header>
@@ -139,9 +144,9 @@
             <li>Tetris</li><li>Doodle Jump</li><li>Крестики-нолики</li><li>Пинг понг</li><li>Arkanoid</li><li>Пятнашки</li>
             <li>Покер (Холдем)</li><li>Дурак</li><li>Козёл</li>
         </ul>
-        <p><b>Новое в 4.2.0:</b> 🪙 экономика и монеты, 🛒 магазин с новыми рамками и аватарками, 🏆 больше достижений, 👑 премиум за 1500 монет, 🛠️ скрытая админ-панель.</p>
         <p><b>Version:</b> <span id="aboutVersion">4.2.0</span></p>
         <button class="btn" onclick="hideAbout()">Закрыть</button>
+        <div id="adminSecretTrigger" style="margin-top:16px;font-size:10px;color:var(--muted);opacity:.35;cursor:pointer;user-select:none;">•••</div>
     </div>
 </div>
 
@@ -151,6 +156,8 @@
             <h2 id="profileTitle">Профиль игрока</h2>
             <button class="btn secondary" onclick="hideProfile()">✕</button>
         </div>
+
+        <div class="profile-banner banner-1" id="profileBanner"></div>
 
         <div class="profile-top">
             <div class="profile-avatar avatar-frame-0" id="profileAvatar">И</div>
@@ -274,7 +281,7 @@
             <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-8" data-frame="8"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(8)">Точки</button></div>
             <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-9" data-frame="9"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(9)">Белый</button></div>
             <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-10" data-frame="10"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(10)">Полоса</button></div>
-            <div id="frame11" style="text-align:center; display: none;"><div class="avatar-frame-preview avatar-frame-11" data-frame="11" style="font-size:16px; color:#ffdb70;">2027</div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(11)">НГ</button></div>
+            <div id="frame11" style="text-align:center;"><div class="avatar-frame-preview avatar-frame-11" data-frame="11" style="font-size:16px; color:#ffdb70;">2027</div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(11)">НГ</button></div>
             <div style="text-align:center"><div class="avatar-frame-preview avatar-frame-12" data-frame="12"></div><button class="btn secondary" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="setFrame(12)">Радуга</button></div>
         </div>
 
@@ -294,8 +301,26 @@
         <h3 style="margin-top:20px">Титул</h3>
         <div class="avatar-pick-grid" id="titleGrid" style="grid-template-columns: repeat(2, 1fr);">
             <div style="text-align:center"><button class="btn secondary" style="height: 40px; font-size: 12px; width: 100%;" onclick="setTitle('')">Без титула</button></div>
-            <div id="titleLegenda" style="text-align:center; display: none; width: 100%;"><button class="btn secondary" style="height: 40px; font-size: 12px; color: #ffdb70; border-color: #ffdb70; width: 100%;" onclick="setTitle('legenda_ny')">🎄 Легенда НГ</button></div>
+            <div id="titleLegenda" style="text-align:center; width: 100%;"><button class="btn secondary" style="height: 40px; font-size: 12px; color: #ffdb70; border-color: #ffdb70; width: 100%;" onclick="setTitle('legenda_ny')">🎄 Легенда НГ</button></div>
             <div id="titlePremium" style="text-align:center; display: none; width: 100%;"><button class="btn secondary" style="height: 40px; font-size: 12px; color: #f4d35e; border-color: #f4d35e; width: 100%;" onclick="setTitle('premium')">👑 Премиум</button></div>
+            <div id="titleVip" style="text-align:center; display: none; width: 100%;"><button class="btn secondary" style="height: 40px; font-size: 12px; color: #5da9ff; border-color: #5da9ff; width: 100%;" onclick="setTitle('vip')">💎 VIP</button></div>
+            <div id="titlePro" style="text-align:center; display: none; width: 100%;"><button class="btn secondary" style="height: 40px; font-size: 12px; color: #ff7a59; border-color: #ff7a59; width: 100%;" onclick="setTitle('pro')">🔥 PRO</button></div>
+        </div>
+
+        <h3 style="margin-top:20px">Баннер профиля</h3>
+        <div id="bannerSettings" style="margin: 10px 0 20px;">
+            <div id="bannerBgGrid" class="avatar-bg-grid" style="margin-bottom:12px;">
+                <button class="avatar-bg-choice bg-grad-1" data-banner="1" onclick="setBannerPreset(1)" title="Бирюза"></button>
+                <button class="avatar-bg-choice bg-grad-2" data-banner="2" onclick="setBannerPreset(2)" title="Фиолет"></button>
+                <button class="avatar-bg-choice bg-grad-3" data-banner="3" onclick="setBannerPreset(3)" title="Золото"></button>
+                <button class="avatar-bg-choice bg-pat-1" data-banner="4" onclick="setBannerPreset(4)" title="Точки"></button>
+                <button class="avatar-bg-choice bg-pat-2" data-banner="5" onclick="setBannerPreset(5)" title="Полосы"></button>
+            </div>
+            <input type="file" id="bannerUpload" accept="image/*" style="display:none" onchange="uploadBanner(event)">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn secondary" style="flex:1; font-size:12px; padding:8px 10px" onclick="document.getElementById('bannerUpload').click()">🖼 Загрузить картинку</button>
+                <button class="btn secondary" style="flex:1; font-size:12px; padding:8px 10px" onclick="clearBanner()">Сбросить</button>
+            </div>
         </div>
 
         <div style="display:flex; gap:10px; margin-top:20px; width:100%;">
