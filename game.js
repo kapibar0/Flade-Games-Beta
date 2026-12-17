@@ -1534,11 +1534,21 @@ let snakePaused=false, dodgePaused=false, flappyPaused=false, doodlePaused=false
 
 /* ---- BLACKJACK ---- */
 let bjState = null;
+
 function startBlackjack() {
-    bjState = { deck: shuffle(makeDeck(RANKS52)), player: [], dealer: [], bet: 50, phase: 'bet', message: 'Сделай ставку', over: false };
+    bjState = {
+        deck: shuffle(makeDeck(RANKS52)),
+        player: [],
+        dealer: [],
+        bet: 100,
+        phase: 'bet',
+        message: 'Введи ставку (100–5000) и нажми «Раздать»',
+        over: false
+    };
     renderBlackjack();
     cleanupGame = () => { bjState = null; };
 }
+
 function bjScore(hand) {
     let total = 0, aces = 0;
     hand.forEach(c => {
@@ -1550,10 +1560,36 @@ function bjScore(hand) {
     while (total > 21 && aces > 0) { total -= 10; aces--; }
     return total;
 }
+
+function bjSetBet(val) {
+    const st = bjState; if (!st) return;
+    let n = parseInt(val, 10);
+    if (!Number.isFinite(n)) n = 100;
+    if (n < 100) n = 100;
+    if (n > 5000) n = 5000;
+    st.bet = n;
+    const inp = $('bjBetInput');
+    if (inp) inp.value = n;
+}
+
 function bjDeal() {
     const st = bjState; if (!st) return;
     if (st.phase !== 'bet') return;
-    if (getCoins() < st.bet) { showToast('Недостаточно монет', '', '⚠️'); return; }
+
+    const inp = $('bjBetInput');
+    let bet = inp ? parseInt(inp.value, 10) : st.bet;
+    if (!Number.isFinite(bet)) bet = 100;
+    if (bet < 100) bet = 100;
+    if (bet > 5000) bet = 5000;
+    st.bet = bet;
+
+    if (getCoins() < st.bet) {
+        showToast('Недостаточно монет', '', '⚠️');
+        return;
+    }
+
+    addCoins(-st.bet);
+
     st.deck = shuffle(makeDeck(RANKS52));
     st.player = [st.deck.pop(), st.deck.pop()];
     st.dealer = [st.deck.pop(), st.deck.pop()];
@@ -1562,6 +1598,7 @@ function bjDeal() {
     renderBlackjack();
     Sound.card(); Haptic.light();
 }
+
 function bjHit() {
     const st = bjState; if (!st || st.phase !== 'player') return;
     st.player.push(st.deck.pop());
@@ -1569,47 +1606,81 @@ function bjHit() {
     if (bjScore(st.player) > 21) { bjStand(); return; }
     renderBlackjack();
 }
+
 function bjStand() {
     const st = bjState; if (!st || st.phase !== 'player') return;
     st.phase = 'dealer';
     while (bjScore(st.dealer) < 17) st.dealer.push(st.deck.pop());
+
     const p = bjScore(st.player), d = bjScore(st.dealer);
     let result = '';
+
     if (p > 21) result = 'Ты перебрал. Дилер победил.';
     else if (d > 21) result = 'Дилер перебрал. Ты победил!';
     else if (p > d) result = 'Ты победил!';
     else if (p < d) result = 'Дилер победил.';
     else result = 'Ничья.';
+
     st.message = result;
+
     if (p <= 21 && (d > 21 || p > d)) {
-        addCoins(st.bet);
+        const payout = Math.floor(st.bet * 1.5);
+        addCoins(payout);
         updateRecord('blackjack', getCoins());
         Sound.win(); Haptic.heavy();
     } else if (p === d) {
+        addCoins(st.bet);
         Sound.score(); Haptic.medium();
     } else {
         Sound.gameover(); Haptic.heavy();
     }
+
     st.phase = 'over';
     renderBlackjack();
 }
+
 function bjNew() { startBlackjack(); }
+
 function renderBlackjack() {
     const st = bjState; if (!st) return;
     const panel = $('gamePanel'); if (!panel) return;
+
     panel.innerHTML = `
-        <div class="gamehead"><h2>🎴 Блэкджек</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
+        <div class="gamehead">
+            <h2>🎴 Блэкджек</h2>
+            <button class="btn secondary" onclick="back()">${t('back')}</button>
+        </div>
         <div class="bj-table">
             <div class="bj-label">Дилер (${bjScore(st.dealer)})</div>
             <div class="bj-row">${st.dealer.map(c => cardHTML(c)).join('')}</div>
+
             <div class="bj-label">Ты (${bjScore(st.player)})</div>
             <div class="bj-row">${st.player.map(c => cardHTML(c)).join('')}</div>
+
             <div class="hand-label">${st.message}</div>
-            <div class="bj-actions">
-                ${st.phase === 'bet' ? `<button class="btn" onclick="bjDeal()">Раздать (${st.bet} 🪙)</button>` : ''}
-                ${st.phase === 'player' ? `<button class="btn" onclick="bjHit()">Ещё</button><button class="btn secondary" onclick="bjStand()">Хватит</button>` : ''}
-                ${st.phase === 'over' ? `<button class="btn" onclick="bjNew()">${t('newGame')}</button>` : ''}
-            </div>
+
+            ${st.phase === 'bet' ? `
+                <div class="bj-bet-box">
+                    <label for="bjBetInput" class="bj-label">Ставка (100–5000)</label>
+                    <input id="bjBetInput" type="number" min="100" max="5000" step="50"
+                           value="${st.bet}" oninput="bjSetBet(this.value)"
+                           style="width:100%;padding:10px;border-radius:12px;border:1px solid #444;background:#1a1a2a;color:#fff;text-align:center;font-size:16px;margin-bottom:8px;">
+                    <button class="btn" onclick="bjDeal()">Раздать (${st.bet} 🪙)</button>
+                </div>
+            ` : ''}
+
+            ${st.phase === 'player' ? `
+                <div class="bj-actions">
+                    <button class="btn" onclick="bjHit()">Ещё</button>
+                    <button class="btn secondary" onclick="bjStand()">Хватит</button>
+                </div>
+            ` : ''}
+
+            ${st.phase === 'over' ? `
+                <div class="bj-actions">
+                    <button class="btn" onclick="bjNew()">${t('newGame')}</button>
+                </div>
+            ` : ''}
         </div>`;
 }
 
