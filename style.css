@@ -762,48 +762,45 @@ input:checked + .slider:before { transform: translateX(20px); }
   .category-title { font-size: 15px; }
   .playing-card { width: 28px; height: 38px; font-size: 10px; }
    }
-:root {
-  --glass-bg: rgba(255, 255, 255, .08);
-  --glass-border: rgba(255, 255, 255, .18);
-  --glass-highlight: rgba(255, 255, 255, .28);
-  --glass-shadow: 0 8px 32px rgba(0, 0, 0, .35);
+:root{--glass-bg:rgba(255,255,255,.08);--glass-border:rgba(255,255,255,.18);--glass-highlight:rgba(255,255,255,.28);--glass-shadow:0 8px 32px rgba(0,0,0,.35)}
+body.glass .header-actions,
+body.glass .card,
+body.glass .modal-content,
+body.glass .shop-item,
+body.glass .profile-xp,
+body.glass .profile-volume,
+body.glass .toggle-row,
+body.glass .category-card,
+body.glass .seat,
+body.glass .cards-table,
+body.glass .bj-table,
+body.glass .wordle-cell,
+body.glass .checkers-cell{
+  background:var(--glass-bg)!important;
+  border:1px solid var(--glass-border)!important;
+  backdrop-filter:blur(18px) saturate(160%)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(160%)!important;
+  box-shadow:var(--glass-shadow),inset 0 1px 0 var(--glass-highlight)!important;
 }
-
-/* Стеклянные панели: хедер, карточки, модалки */
-.header-actions,
-.card,
-.modal-content,
-.shop-item,
-.profile-xp,
-.profile-volume,
-.toggle-row,
-.category-card,
-.seat,
-.cards-table,
-.bj-table,
-.wordle-cell,
-.checkers-cell {
-  background: var(--glass-bg) !important;
-  border: 1px solid var(--glass-border) !important;
-  backdrop-filter: blur(18px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
-  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight) !important;
+body.glass .btn,
+body.glass .icon-btn,
+body.glass .control-btn,
+body.glass .coin-badge{
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 14px rgba(0,0,0,.25);
 }
-
-/* Блики на кнопках */
-.btn, .icon-btn, .control-btn, .coin-badge {
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 4px 14px rgba(0,0,0,.25);
+body.glass .modal-content{border-radius:24px!important}
+body.glass .toast{
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  background:rgba(20,20,30,.65)!important;
+  color:#fff!important;
 }
-
-/* Модалки и тост */
-.modal-content {
-  border-radius: 24px !important;
-}
-.toast {
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  background: rgba(20, 20, 30, .65) !important;
-  color: #fff !important;
+body[data-theme="light"].glass .card,
+body[data-theme="light"].glass .header-actions,
+body[data-theme="light"].glass .modal-content{
+  background:var(--card)!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
 }
