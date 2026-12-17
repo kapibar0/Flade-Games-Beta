@@ -185,7 +185,7 @@ const defaultProfile = {
     avatar:'', frame:0, title:'', avatarBg:'auto', gotNY2027:false, onboarded:false, achievements:{},
     coins:0, premium:false, unlockedGames:[], adminPass:null, unlockedThemes: [],
     unlockedTitles: [], banner: 1, bannerImage: '', bannerUnlocked: false,
-    xp: 0, usedPromos: []
+    xp: 0, usedPromos: [], glass: false
 };
 let profile = loadProfile();
 
@@ -215,7 +215,8 @@ function loadProfile() {
             bannerUnlocked: !!s.bannerUnlocked,
             xp: Number.isFinite(s.xp) ? s.xp : 0,
             usedPromos: Array.isArray(s.usedPromos) ? s.usedPromos : [],
-            adminPass: typeof s.adminPass === 'string' ? s.adminPass : null
+            glass: !!s.glass,
+           adminPass: typeof s.adminPass === 'string' ? s.adminPass : null
         };
     } catch(e){}
     return JSON.parse(JSON.stringify(defaultProfile));
@@ -247,6 +248,7 @@ function normalizeProfile() {
     if (typeof profile.bannerUnlocked !== 'boolean') profile.bannerUnlocked = false;
     if (!Number.isFinite(profile.xp) || profile.xp < 0) profile.xp = 0;
     if (!Array.isArray(profile.usedPromos)) profile.usedPromos = [];
+    if (typeof profile.glass !== 'boolean') profile.glass = false;
 }
 
 /* ============================================================
@@ -513,6 +515,7 @@ function renderProfile() {
         if ($('streakValue')) $('streakValue').textContent = profile.streak.count;
         if ($('aiToggle')) $('aiToggle').checked = !!profile.settings.smartAI;
         if ($('snowToggle')) $('snowToggle').checked = profile.settings.snow !== false;
+       if ($('glassToggle')) $('glassToggle').checked = !!profile.glass;
         if ($('coinsInProfile')) $('coinsInProfile').textContent = getCoins();
         if ($('premiumStatus')) $('premiumStatus').textContent = profile.premium ? '👑' : '—';
         if ($('achCount')) $('achCount').textContent = Object.keys(profile.achievements || {}).length + '/' + ACHIEVEMENTS.length;
@@ -554,6 +557,17 @@ function saveNickname() {
 }
 function toggleAI(checked) { profile.settings.smartAI = checked; saveProfile(); Haptic.light(); }
 function toggleSnow(checked) { profile.settings.snow = checked; saveProfile(); applySnowSetting(); Haptic.light(); }
+function toggleGlass(checked) {
+    profile.glass = checked;
+    saveProfile();
+    applyGlassSetting();
+    Haptic.light();
+}
+function applyGlassSetting() {
+    document.body.classList.toggle('glass', !!profile.glass);
+    const gt = $('glassToggle');
+    if (gt) gt.checked = !!profile.glass;
+}
 function applySnowSetting() {
     const snowEl = document.querySelector('.snow');
     if (snowEl) { if (profile.settings.snow === false) snowEl.classList.add('hidden'); else snowEl.classList.remove('hidden'); }
@@ -3452,6 +3466,7 @@ try { checkStreak(); } catch(e){}
 try { updateNyStreak(); } catch(e){}
 try { applyAvatarBg(); } catch(e){}
 try { applySnowSetting(); } catch(e){}
+try { applyGlassSetting(); } catch(e){}
 try { importTreeFromHash(); } catch(e){}
 try { runLoadingScreen(); } catch(e){}
 try { syncTreeFromBridge(); } catch(e){}
