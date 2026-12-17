@@ -692,8 +692,13 @@ function shareProfile() {
     const text = `Мой профиль в Flade Games: ${url}`;
     Haptic.light();
     if (navigator.share) { navigator.share({ title:'Flade Games', text, url }).catch(()=>{}); return; }
-    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(()=>showToast('Ссылка скопирована!', '', '📤')).catch(()=>fallbackCopy(text)); return; }
-    fallbackCopy(text);
+if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text)
+        .then(() => showToast('Ссылка скопирована'))
+        .catch(() => fallbackCopy(text));
+    return;
+}
+   fallbackCopy(text);
 }
 function unpackProfile(str) {
     try {
