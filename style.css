@@ -762,45 +762,82 @@ input:checked + .slider:before { transform: translateX(20px); }
   .category-title { font-size: 15px; }
   .playing-card { width: 28px; height: 38px; font-size: 10px; }
    }
-:root{--glass-bg:rgba(255,255,255,.08);--glass-border:rgba(255,255,255,.18);--glass-highlight:rgba(255,255,255,.28);--glass-shadow:0 8px 32px rgba(0,0,0,.35)}
 body.glass .header-actions,
-body.glass .card,
 body.glass .modal-content,
+body.glass .toast {
+    background: rgba(255,255,255,.08) !important;
+    border: 1px solid rgba(255,255,255,.18) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+    box-shadow: 0 8px 32px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.28) !important;
+}
+body.glass .card,
 body.glass .shop-item,
-body.glass .profile-xp,
-body.glass .profile-volume,
-body.glass .toggle-row,
 body.glass .category-card,
 body.glass .seat,
 body.glass .cards-table,
 body.glass .bj-table,
 body.glass .wordle-cell,
-body.glass .checkers-cell{
-  background:var(--glass-bg)!important;
-  border:1px solid var(--glass-border)!important;
-  backdrop-filter:blur(18px) saturate(160%)!important;
-  -webkit-backdrop-filter:blur(18px) saturate(160%)!important;
-  box-shadow:var(--glass-shadow),inset 0 1px 0 var(--glass-highlight)!important;
+body.glass .checkers-cell {
+    background: rgba(255,255,255,.08) !important;
+    border: 1px solid rgba(255,255,255,.18) !important;
+    box-shadow: 0 8px 32px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.28) !important;
 }
 body.glass .btn,
 body.glass .icon-btn,
 body.glass .control-btn,
-body.glass .coin-badge{
-  backdrop-filter:blur(10px);
-  -webkit-backdrop-filter:blur(10px);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 14px rgba(0,0,0,.25);
+body.glass .coin-badge {
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 4px 14px rgba(0,0,0,.25);
 }
-body.glass .modal-content{border-radius:24px!important}
-body.glass .toast{
-  backdrop-filter:blur(14px);
-  -webkit-backdrop-filter:blur(14px);
-  background:rgba(20,20,30,.65)!important;
-  color:#fff!important;
+body.glass .controls {
+    display: flex;
+    gap: 8px;
+    flex-wrap: nowrap;
+}
+body.glass .controls .btn,
+body.glass .controls .control-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+    text-align: center;
+    padding-left: 8px;
+    padding-right: 8px;
+}
+body.glass .bj-actions,
+body.glass .action-bar,
+body.glass .profile-io,
+body.glass .memory-levels,
+body.glass .ttt-levels,
+body.glass .pong-controls,
+body.glass .breakout-controls,
+body.glass .dodge-controls {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+body.glass .bj-actions .btn,
+body.glass .action-bar .btn,
+body.glass .profile-io .btn,
+body.glass .memory-levels .btn,
+body.glass .ttt-levels .btn,
+body.glass .pong-controls .control-btn,
+body.glass .breakout-controls .control-btn,
+body.glass .dodge-controls .control-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+}
+body.glass .modal-content {
+    border-radius: 24px !important;
+}
+body.glass .toast {
+    background: rgba(20,20,30,.65) !important;
+    color: #fff !important;
 }
 body[data-theme="light"].glass .card,
 body[data-theme="light"].glass .header-actions,
-body[data-theme="light"].glass .modal-content{
-  background:var(--card)!important;
-  backdrop-filter:none!important;
-  -webkit-backdrop-filter:none!important;
+body[data-theme="light"].glass .modal-content {
+    background: var(--card) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
 }
