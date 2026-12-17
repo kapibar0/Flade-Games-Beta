@@ -5,7 +5,7 @@ let cleanupGame = null;
 /* ============================================================
    VERSION
    ============================================================ */
-const APP_VERSION = '4.3.0';
+const APP_VERSION = '4.5.0';
 
 /* ============================================================
    HAPTIC
@@ -88,7 +88,7 @@ try {
    RIPPLE
    ============================================================ */
 document.addEventListener('pointerdown', function(e) {
-    const target = e.target.closest('.btn, .control-btn, .icon-btn, .category-card, .memory-card, .ttt-cell, .profile-button, .share-btn, .avatar-bg-choice');
+    const target = e.target.closest('.btn, .control-btn, .icon-btn, .category-card, .memory-card, .ttt-cell, .profile-button, .share-btn, .avatar-bg-choice, .wordle-key');
     if (!target) return;
     const rect = target.getBoundingClientRect();
     const x = e.clientX - rect.left;
@@ -147,7 +147,7 @@ const I18N = {
         fold:'Фолд', call:'Колл', raise:'Рейз', check:'Чек', allin:'Олл-ин', pot:'Банк', hand:'Комбинация', trump:'Козырь', deck:'Колода', take:'Взять', done:'Бито', splitPot:'Банк разделён',
         shareTitle:'Поделиться', shareCopied:'Результат скопирован!', shareText:(game,score)=>`Я набрал ${score} в ${game} в Flade Games! Попробуй побить рекорд 🎮`,
         onbSkip:'Пропустить', onbNext:'Далее', onbDone:'Погнали!',
-        gameNames:{snake:'Neon Snake','2048':'2048',memory:'Memory Match',dodge:'Orbit Dodge',flappy:'Flappy Bird',tetris:'Tetris',doodle:'Doodle Jump',ttt:'Крестики-нолики',pong:'Пинг понг',breakout:'Arkanoid',puzzle15:'Пятнашки',poker:'Покер',durak:'Дурак',koz:'Козёл'}
+        gameNames:{snake:'Neon Snake','2048':'2048',memory:'Memory Match',dodge:'Orbit Dodge',flappy:'Flappy Bird',tetris:'Tetris',doodle:'Doodle Jump',ttt:'Крестики-нолики',pong:'Пинг понг',breakout:'Arkanoid',puzzle15:'Пятнашки',poker:'Покер',durak:'Дурак',koz:'Козёл',blackjack:'Блэкджек',wordle:'Вордли',checkers:'Шашки'}
     },
     en: {
         heroEyebrow:'YOUR MINI ARCADE', heroTitle1:'Play.', heroTitle2:'Win.', heroSub:'Pick a category and start playing.',
@@ -162,12 +162,19 @@ const I18N = {
         fold:'Fold', call:'Call', raise:'Raise', check:'Check', allin:'All-in', pot:'Pot', hand:'Hand', trump:'Trump', deck:'Deck', take:'Take', done:'Done', splitPot:'Split pot',
         shareTitle:'Share', shareCopied:'Result copied!', shareText:(game,score)=>`I scored ${score} in ${game} on Flade Games! Try to beat it 🎮`,
         onbSkip:'Skip', onbNext:'Next', onbDone:'Let\'s go!',
-        gameNames:{snake:'Neon Snake','2048':'2048',memory:'Memory Match',dodge:'Orbit Dodge',flappy:'Flappy Bird',tetris:'Tetris',doodle:'Doodle Jump',ttt:'Tic-tac-toe',pong:'Pong',breakout:'Arkanoid',puzzle15:'15 Puzzle',poker:'Poker',durak:'Durak',koz:'Kozel'}
+        gameNames:{snake:'Neon Snake','2048':'2048',memory:'Memory Match',dodge:'Orbit Dodge',flappy:'Flappy Bird',tetris:'Tetris',doodle:'Doodle Jump',ttt:'Tic-tac-toe',pong:'Pong',breakout:'Arkanoid',puzzle15:'15 Puzzle',poker:'Poker',durak:'Durak',koz:'Kozel',blackjack:'Blackjack',wordle:'Wordle',checkers:'Checkers'}
     }
 };
 let currentLang = 'ru';
 try { const l = localStorage.getItem('flade-lang'); if (l === 'en' || l === 'ru') currentLang = l; } catch(e){}
 const t = k => I18N[currentLang][k] || k;
+
+/* ============================================================
+   PROMO CODES
+   ============================================================ */
+const PROMO_CODES = {
+    'FIRST': { type: 'coins', value: 150, desc: '150 монет' }
+};
 
 /* ============================================================
    PROFILE
@@ -177,7 +184,8 @@ const defaultProfile = {
     nickname:'Игрок', gamesPlayed:0, records:{}, settings:{ smartAI:false, snow:true }, streak:{ count:0, lastDate:null },
     avatar:'', frame:0, title:'', avatarBg:'auto', gotNY2027:false, onboarded:false, achievements:{},
     coins:0, premium:false, unlockedGames:[], adminPass:null, unlockedThemes: [],
-    unlockedTitles: [], banner: 1, bannerImage: '', bannerUnlocked: false
+    unlockedTitles: [], banner: 1, bannerImage: '', bannerUnlocked: false,
+    xp: 0, usedPromos: []
 };
 let profile = loadProfile();
 
@@ -205,6 +213,8 @@ function loadProfile() {
             banner: Number.isFinite(s.banner) ? s.banner : 1,
             bannerImage: typeof s.bannerImage === 'string' ? s.bannerImage : '',
             bannerUnlocked: !!s.bannerUnlocked,
+            xp: Number.isFinite(s.xp) ? s.xp : 0,
+            usedPromos: Array.isArray(s.usedPromos) ? s.usedPromos : [],
             adminPass: typeof s.adminPass === 'string' ? s.adminPass : null
         };
     } catch(e){}
@@ -235,6 +245,26 @@ function normalizeProfile() {
     if (!Number.isFinite(profile.banner) || profile.banner < 1 || profile.banner > 5) profile.banner = 1;
     if (typeof profile.bannerImage !== 'string') profile.bannerImage = '';
     if (typeof profile.bannerUnlocked !== 'boolean') profile.bannerUnlocked = false;
+    if (!Number.isFinite(profile.xp) || profile.xp < 0) profile.xp = 0;
+    if (!Array.isArray(profile.usedPromos)) profile.usedPromos = [];
+}
+
+/* ============================================================
+   XP / LEVELS
+   ============================================================ */
+function getLevel() { return Math.floor(profile.xp / 100) + 1; }
+function getXpInLevel() { return profile.xp % 100; }
+function addXp(amount) {
+    normalizeProfile();
+    const beforeLevel = getLevel();
+    profile.xp = Math.max(0, (profile.xp || 0) + Math.floor(Number(amount) || 0));
+    const afterLevel = getLevel();
+    if (afterLevel > beforeLevel) {
+        showToast('Новый уровень!', `Ур. ${afterLevel}`, '⭐');
+        Sound.win(); spawnConfetti(); Haptic.heavy();
+        addCoins(50 * (afterLevel - beforeLevel));
+    }
+    saveProfile();
 }
 
 function checkStreak() {
@@ -303,11 +333,11 @@ function openAvatarPicker() {
         highlightAvatarChoice();
         applyAvatarBg();
         const frame11 = $('frame11'), titleLegenda = $('titleLegenda'), titlePremium = $('titlePremium'), titleVip = $('titleVip'), titlePro = $('titlePro');
-        if (frame11) frame11.style.display = profile.gotNY2027 || profile.premium ? 'block' : 'none';
-        if (titleLegenda) titleLegenda.style.display = profile.gotNY2027 || profile.premium ? 'block' : 'none';
+        if (frame11) frame11.style.display = profile.gotNY2027 ? 'block' : 'none';
+        if (titleLegenda) titleLegenda.style.display = profile.gotNY2027 ? 'block' : 'none';
         if (titlePremium) titlePremium.style.display = profile.premium ? 'block' : 'none';
-        if (titleVip) titleVip.style.display = (profile.unlockedTitles.includes('vip') || profile.premium) ? 'block' : 'none';
-        if (titlePro) titlePro.style.display = (profile.unlockedTitles.includes('pro') || profile.premium) ? 'block' : 'none';
+        if (titleVip) titleVip.style.display = profile.unlockedTitles.includes('vip') ? 'block' : 'none';
+        if (titlePro) titlePro.style.display = profile.unlockedTitles.includes('pro') ? 'block' : 'none';
         renderPremiumAvatarGrid();
         const m = $('avatarModal'); if (m) m.style.display = 'flex';
         Haptic.light();
@@ -365,29 +395,29 @@ function highlightAvatarChoice() {
 
 function setAvatar(emoji) { profile.avatar = emoji; highlightAvatarChoice(); const av = $('profileAvatar'); if (av) av.textContent = emoji || profile.nickname.trim().charAt(0).toUpperCase() || '?'; Haptic.medium(); }
 function setFrame(id) {
-    if (id === 11 && !(profile.gotNY2027 || profile.premium)) { showToast('Рамка 2027', 'Купи премиум или Новый год', '👑'); return; }
+    if (id === 11 && !profile.gotNY2027) { showToast('Рамка 2027', 'Получи за Новый год', '🎄'); return; }
     if (id === 12 && !profile.premium) { showToast('Премиум-рамка', 'Купи премиум в магазине', '👑'); return; }
     profile.frame = id; highlightAvatarChoice(); updateProfileAvatar();
     if ((profile.avatarBg || 'auto') === 'auto') applyAvatarBg();
     Haptic.light();
 }
 function setTitle(titleId) {
-    if (titleId === 'legenda_ny' && !(profile.gotNY2027 || profile.premium)) { showToast('Титул закрыт', 'Купи премиум', '👑'); return; }
+    if (titleId === 'legenda_ny' && !profile.gotNY2027) { showToast('Титул закрыт', 'Получи за Новый год', '🎄'); return; }
     if (titleId === 'premium' && !profile.premium) { showToast('Титул закрыт', 'Купи премиум', '👑'); return; }
-    if (titleId === 'vip' && !(profile.unlockedTitles.includes('vip') || profile.premium)) { showToast('Титул VIP закрыт', 'Купи в магазине', '💎'); return; }
-    if (titleId === 'pro' && !(profile.unlockedTitles.includes('pro') || profile.premium)) { showToast('Титул PRO закрыт', 'Купи в магазине', '🔥'); return; }
+    if (titleId === 'vip' && !profile.unlockedTitles.includes('vip')) { showToast('Титул VIP закрыт', 'Купи в магазине', '💎'); return; }
+    if (titleId === 'pro' && !profile.unlockedTitles.includes('pro')) { showToast('Титул PRO закрыт', 'Купи в магазине', '🔥'); return; }
     profile.title = titleId; highlightAvatarChoice(); Haptic.light();
 }
 function setAvatarBg(bg) { profile.avatarBg = bg; highlightAvatarChoice(); applyAvatarBg(); Haptic.light(); }
 
 function setBannerPreset(n) {
-    if (!(profile.bannerUnlocked || profile.premium)) { showToast('Баннер не куплен', 'Купи в магазине за 1000 🪙', '🖼️'); return; }
+    if (!profile.bannerUnlocked) { showToast('Баннер не куплен', 'Купи в магазине за 1000 🪙', '🖼️'); return; }
     profile.banner = n;
     profile.bannerImage = '';
     saveProfile(); renderProfile(); highlightAvatarChoice(); Haptic.light();
 }
 function uploadBanner(ev) {
-    if (!(profile.bannerUnlocked || profile.premium)) { showToast('Баннер не куплен', 'Купи в магазине за 1000 🪙', '🖼️'); return; }
+    if (!profile.bannerUnlocked) { showToast('Баннер не куплен', 'Купи в магазине за 1000 🪙', '🖼️'); return; }
     const file = ev.target.files && ev.target.files[0];
     if (!file) return;
     const reader = new FileReader();
@@ -475,6 +505,9 @@ function renderProfile() {
         }
         const av = $('profileAvatar'); if (av) av.textContent = profile.avatar || profile.nickname.trim().charAt(0).toUpperCase() || '?';
         updateProfileAvatar(); applyAvatarBg();
+        const levelLabel = $('levelLabel'); if (levelLabel) levelLabel.textContent = 'Уровень ' + getLevel();
+        const xpLabel = $('xpLabel'); if (xpLabel) xpLabel.textContent = getXpInLevel() + ' / 100 XP';
+        const xpFill = $('xpBarFill'); if (xpFill) xpFill.style.width = getXpInLevel() + '%';
         if ($('nicknameInput')) $('nicknameInput').value = profile.nickname;
         if ($('gamesPlayed')) $('gamesPlayed').textContent = profile.gamesPlayed;
         if ($('streakValue')) $('streakValue').textContent = profile.streak.count;
@@ -490,7 +523,7 @@ function renderProfile() {
         const list = $('recordsList'); if (!list) return;
         list.innerHTML = '';
         if (!entries.length) { list.innerHTML = `<div class="empty-records">${t('noRecords')}</div>`; return; }
-        const order = ['snake','2048','memory','dodge','flappy','tetris','doodle','ttt','pong','breakout','puzzle15','poker','durak','koz'];
+        const order = ['snake','2048','memory','dodge','flappy','tetris','doodle','ttt','pong','breakout','puzzle15','poker','durak','koz','blackjack','wordle','checkers'];
         entries.sort((a,b) => order.indexOf(a[0]) - order.indexOf(b[0])).forEach(([k,v]) => {
             const row = document.createElement('div'); row.className = 'record-row';
             const l = document.createElement('span'); const s = document.createElement('span');
@@ -526,7 +559,7 @@ function applySnowSetting() {
     if (snowEl) { if (profile.settings.snow === false) snowEl.classList.add('hidden'); else snowEl.classList.remove('hidden'); }
     const st = $('snowToggle'); if (st) st.checked = profile.settings.snow !== false;
 }
-function registerGameLaunch(){ profile.gamesPlayed++; checkStreak(); saveProfile(); }
+function registerGameLaunch(){ profile.gamesPlayed++; addXp(10); checkStreak(); saveProfile(); }
 
 function updateRecord(game, value) {
     const score = Math.floor(Number(value) || 0);
@@ -536,6 +569,7 @@ function updateRecord(game, value) {
         profile.records[game] = score;
         const bonus = Math.max(5, Math.floor(score / 5));
         addCoins(bonus);
+        addXp(25);
         saveProfile();
         const names = t('gameNames');
         showToast(t('newRecord'), `${names[game] || game} — ${score} (+${bonus} 🪙)`);
@@ -550,6 +584,7 @@ function updateMemoryRecord(moves) {
     if (!previous || result < previous) {
         profile.records.memory = result;
         addCoins(15);
+        addXp(25);
         saveProfile();
         showToast(t('newRecord'), `${t('gameNames').memory} — ${result} ${t('moves')} (+15 🪙)`);
         Sound.rec(); spawnConfetti();
@@ -594,6 +629,127 @@ function fallbackCopy(text) {
     catch(e){ showToast(t('copyErr'),'','⚠️'); }
 }
 
+/* ============================================================
+   PROMO REDEEM
+   ============================================================ */
+function redeemPromo() {
+    const inp = $('promoInput'); if (!inp) return;
+    const code = inp.value.trim().toUpperCase();
+    if (!code) { showToast('Введи промокод', '', '🎟️'); return; }
+    if (profile.usedPromos.includes(code)) { showToast('Уже использован', code, '✔'); return; }
+    const promo = PROMO_CODES[code];
+    if (!promo) { showToast('Неверный промокод', code, '⚠️'); return; }
+    if (promo.type === 'coins') addCoins(promo.value);
+    if (promo.type === 'title' && !profile.unlockedTitles.includes(promo.value)) profile.unlockedTitles.push(promo.value);
+    if (promo.type === 'theme' && !profile.unlockedThemes.includes(promo.value)) profile.unlockedThemes.push(promo.value);
+    if (promo.type === 'banner') profile.bannerUnlocked = true;
+    if (promo.type === 'premium') profile.premium = true;
+    profile.usedPromos.push(code);
+    saveProfile();
+    Sound.win(); Haptic.heavy();
+    showToast('Промокод активирован!', promo.desc, '🎁');
+    inp.value = '';
+    renderProfile();
+    renderShop();
+    updateThemeOptions();
+}
+
+/* ============================================================
+   SHARE PROFILE (?p=...)
+   ============================================================ */
+function packProfile() {
+    const mini = {
+        nickname: profile.nickname,
+        avatar: profile.avatar,
+        frame: profile.frame,
+        title: profile.title,
+        banner: profile.banner,
+        bannerImage: profile.bannerImage,
+        gamesPlayed: profile.gamesPlayed,
+        level: getLevel(),
+        records: profile.records
+    };
+    const bytes = new TextEncoder().encode(JSON.stringify(mini));
+    let bin = ''; bytes.forEach(c => bin += String.fromCharCode(c));
+    return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function shareProfile() {
+    const url = location.origin + location.pathname + '?p=' + packProfile();
+    const text = `Мой профиль в Flade Games: ${url}`;
+    Haptic.light();
+    if (navigator.share) { navigator.share({ title:'Flade Games', text, url }).catch(()=>{}); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(()=>showToast('Ссылка скопирована!', '', '📤')).catch(()=>fallbackCopy(text)); return; }
+    fallbackCopy(text);
+}
+function unpackProfile(str) {
+    try {
+        str = str.replace(/-/g,'+').replace(/_/g,'/');
+        while (str.length % 4) str += '=';
+        const bytes = Uint8Array.from(atob(str), c => c.charCodeAt(0));
+        const data = JSON.parse(new TextDecoder().decode(bytes));
+        return data && data.nickname ? data : null;
+    } catch(e) { return null; }
+}
+function openSharedProfile(data) {
+    if (!data) return;
+    const modal = $('sharedProfileModal'); if (!modal) return;
+    const banner = $('sharedBanner');
+    if (banner) {
+        if (data.bannerImage) {
+            banner.className = 'profile-banner custom';
+            banner.style.backgroundImage = `url(${data.bannerImage})`;
+        } else {
+            banner.className = 'profile-banner banner-' + (data.banner || 1);
+            banner.style.backgroundImage = '';
+        }
+    }
+    const av = $('sharedAvatar');
+    if (av) { av.textContent = data.avatar || data.nickname.charAt(0).toUpperCase() || '?'; av.className = 'profile-avatar avatar-frame-' + (data.frame || 0); }
+    const nm = $('sharedName'); if (nm) nm.textContent = data.nickname;
+    const sub = $('sharedSubtitle');
+    if (sub) {
+        if (data.title === 'legenda_ny') sub.innerHTML = '<div class="profile-title">🎄 Легенда Нового Года</div>';
+        else if (data.title === 'premium') sub.innerHTML = '<div class="profile-title">👑 Премиум</div>';
+        else if (data.title === 'vip') sub.innerHTML = '<div class="profile-title" style="color:#5da9ff;border-color:#5da9ff;">💎 VIP</div>';
+        else if (data.title === 'pro') sub.innerHTML = '<div class="profile-title" style="color:#ff7a59;border-color:#ff7a59;">🔥 PRO</div>';
+        else sub.textContent = 'Профиль Flade Games';
+    }
+    if ($('sharedGames')) $('sharedGames').textContent = data.gamesPlayed || 0;
+    const recs = data.records || {};
+    const entries = Object.entries(recs).filter(([,v]) => Number.isFinite(v));
+    if ($('sharedRecords')) $('sharedRecords').textContent = entries.length;
+    if ($('sharedLevel')) $('sharedLevel').textContent = data.level || 1;
+    const list = $('sharedRecordsList');
+    if (list) {
+        list.innerHTML = '';
+        if (!entries.length) { list.innerHTML = '<div class="empty-records">Рекордов пока нет</div>'; }
+        else {
+            const names = t('gameNames');
+            const order = ['snake','2048','memory','dodge','flappy','tetris','doodle','ttt','pong','breakout','puzzle15','poker','durak','koz','blackjack','wordle','checkers'];
+            entries.sort((a,b) => order.indexOf(a[0]) - order.indexOf(b[0])).forEach(([k,v]) => {
+                const row = document.createElement('div'); row.className = 'record-row';
+                const l = document.createElement('span'); const s = document.createElement('span');
+                l.textContent = names[k] || k;
+                s.textContent = (k==='memory') ? v+' '+t('moves') : (k==='ttt' ? v+' '+t('wins') : v);
+                row.append(l,s); list.appendChild(row);
+            });
+        }
+    }
+    modal.style.display = 'flex';
+    Haptic.light();
+}
+function hideSharedProfile() { const m = $('sharedProfileModal'); if (m) m.style.display = 'none'; }
+function checkSharedProfileFromUrl() {
+    try {
+        const params = new URLSearchParams(location.search);
+        const p = params.get('p');
+        if (!p) return;
+        const data = unpackProfile(p);
+        if (data) openSharedProfile(data);
+        history.replaceState(null, '', location.pathname);
+    } catch(e){}
+}
+
 function copyProfile() {
     const data = { version: APP_VERSION, exportedAt:new Date().toISOString(), profile };
     const text = JSON.stringify(data, null, 2);
@@ -630,6 +786,8 @@ function pasteProfile() {
             if (Number.isFinite(src.banner)) profile.banner = src.banner;
             if (typeof src.bannerImage === 'string') profile.bannerImage = src.bannerImage;
             if (typeof src.bannerUnlocked === 'boolean') profile.bannerUnlocked = src.bannerUnlocked;
+            if (Number.isFinite(src.xp)) profile.xp = Math.max(0, Math.floor(src.xp));
+            if (Array.isArray(src.usedPromos)) profile.usedPromos = src.usedPromos;
             profile.adminPass = null;
             adminUnlocked = false;
             normalizeProfile();
@@ -726,7 +884,9 @@ const CATEGORIES = {
         {id:'memory', emoji:'🧠', name:'Memory Match',    descRu:'Найди все пары. 4×4 / 6×6 / 8×8.', descEn:'Find all pairs. 4×4 / 6×6 / 8×8.'},
         {id:'tetris', emoji:'🧱', name:'Tetris',          descRu:'Собирай линии.', descEn:'Clear lines.'},
         {id:'ttt',    emoji:'❌⭕',name:'Tic-tac-toe',    descRu:'Сыграй против ИИ.', descEn:'Play vs AI.'},
-        {id:'puzzle15', emoji:'🔢', name:'Пятнашки',      descRu:'Собери числа от 1 до 15.', descEn:'Slide tiles 1 to 15.'}
+        {id:'puzzle15', emoji:'🔢', name:'Пятнашки',      descRu:'Собери числа от 1 до 15.', descEn:'Slide tiles 1 to 15.'},
+        {id:'wordle', emoji:'🟩', name:'Вордли',          descRu:'Угадай слово за 6 попыток. RU/EN.', descEn:'Guess the word in 6 tries. RU/EN.'},
+        {id:'checkers', emoji:'⚫', name:'Шашки',         descRu:'Классические шашки против ИИ.', descEn:'Classic checkers vs AI.'}
     ]},
     classic: { icon:'🎯', titleKey:'catClassic', games: [
         {id:'pong', emoji:'🏓', name:'Pong', descRu:'Классика против ИИ.', descEn:'Classic vs AI.'}
@@ -734,7 +894,8 @@ const CATEGORIES = {
     cards: { icon:'🃏', titleKey:'catCards', games: [
         {id:'poker', emoji:'♠️', name:'Покер (Холдем)', descRu:'Техасский холдем против трёх ИИ. Фишки — только для игры.', descEn:'Texas Hold\'em vs 3 AI. Chips are for fun only.'},
         {id:'durak', emoji:'🃏', name:'Дурак',           descRu:'Подкидной дурак против ИИ. 36 карт.', descEn:'Podkidnoy Durak vs AI. 36 cards.'},
-        {id:'koz',   emoji:'🐐', name:'Козёл',           descRu:'Командная игра 2 на 2. 36 карт.', descEn:'Team game 2v2. 36 cards.'}
+        {id:'koz',   emoji:'🐐', name:'Козёл',           descRu:'Командная игра 2 на 2. 36 карт.', descEn:'Team game 2v2. 36 cards.'},
+        {id:'blackjack', emoji:'🎴', name:'Блэкджек',    descRu:'Набери 21 и обыграй дилера.', descEn:'Get 21 and beat the dealer.'}
     ]}
 };
 let activeGameCategory = null;
@@ -808,7 +969,8 @@ function openGame(id, categoryKey) {
     const launchers = {
         snake: startSnake, '2048': start2048, memory: () => startMemory(4), dodge: startDodge,
         flappy: startFlappy, tetris: startTetris, doodle: startDoodle, ttt: startTTT,
-        pong: startPong, breakout: startBreakout, puzzle15: startPuzzle15, poker: startPoker, durak: startDurak, koz: startKoz
+        pong: startPong, breakout: startBreakout, puzzle15: startPuzzle15, poker: startPoker, durak: startDurak, koz: startKoz,
+        blackjack: startBlackjack, wordle: startWordle, checkers: startCheckers
     };
     if (launchers[id]) launchers[id]();
     Sound.click(); Haptic.light();
@@ -837,11 +999,11 @@ function applyLanguage() {
 }
 
 /* ============================================================
-   SHOP + PREMIUM + TITLES + BANNER
+   SHOP
    ============================================================ */
 const SHOP_ITEMS = [
-    { id:'frame-12', type:'frame', value:12, price:250, emoji:'✨', name:'Золотая радуга', desc:'Премиум-рамка (открывается и премиумом)' },
-    { id:'premium', type:'premium', value:true, price:7500, emoji:'👑', name:'Премиум', desc:'Открывает все игры, рамки, аватарки и титулы' },
+    { id:'frame-12', type:'frame', value:12, price:250, emoji:'✨', name:'Золотая радуга', desc:'Премиум-рамка' },
+    { id:'premium', type:'premium', value:true, price:1500, emoji:'👑', name:'Премиум', desc:'Открывает премиум-аватарки' },
     { id:'theme-toxic', type:'theme', value:'toxic', price:650, emoji:'☢️', name:'Тема: Toxic', desc:'Кислотно-зелёная тема оформления' },
     { id:'theme-dracula', type:'theme', value:'dracula', price:700, emoji:'🧛', name:'Тема: Dracula', desc:'Тёмно-бордовая тема оформления' },
     { id:'title-vip', type:'title', value:'vip', price:350, emoji:'💎', name:'Титул: VIP', desc:'Особый статус VIP в профиле' },
@@ -857,16 +1019,16 @@ function openShop() {
 function hideShop() { const m = $('shopModal'); if (m) m.style.display = 'none'; }
 function renderShop() {
     const grid = $('shopGrid'); if (!grid) return;
-    grid.innerHTML = '';
+        grid.innerHTML = '';
     updateCoinBadge();
     SHOP_ITEMS.forEach(item => {
         let owned = false;
         if (item.type === 'game') owned = profile.premium || profile.unlockedGames.includes(item.value);
         if (item.type === 'frame') owned = profile.premium;
         if (item.type === 'premium') owned = profile.premium;
-        if (item.type === 'theme') owned = profile.premium || profile.unlockedThemes.includes(item.value);
-        if (item.type === 'title') owned = profile.premium || profile.unlockedTitles.includes(item.value);
-        if (item.type === 'banner') owned = profile.premium || profile.bannerUnlocked;
+        if (item.type === 'theme') owned = profile.unlockedThemes.includes(item.value);
+        if (item.type === 'title') owned = profile.unlockedTitles.includes(item.value);
+        if (item.type === 'banner') owned = profile.bannerUnlocked;
         const div = document.createElement('div');
         div.className = 'shop-item' + (owned ? ' owned' : '');
         div.innerHTML = `
@@ -1193,6 +1355,7 @@ function runLoadingScreen() {
 function afterLoading() {
     document.body.classList.add('ready');
     normalizeProfile();
+    checkSharedProfileFromUrl();
     if (pendingTreeOpen) { pendingTreeOpen = false; showToast('Ёлка сохранена!', 'Она в твоём профиле', '🎄'); openProfile(); return; }
     if (!profile.onboarded) setTimeout(() => startOnboarding(), 350);
 }
@@ -1299,11 +1462,283 @@ function updateNyStreak() {
 }
 
 /* ============================================================
-   GAMES (SNAKE, 2048, MEMORY, DODGE, FLAPPY, TETRIS, DOODLE,
-          TTT, PONG, BREAKOUT, PUZZLE15, POKER, DURAK, KOZEL)
+   GAMES — существующие (Snake, 2048, Memory, Dodge, Flappy,
+   Tetris, Doodle, TTT, Pong, Breakout, Puzzle15, Poker, Durak, Kozel)
+   + новые (Blackjack, Wordle, Checkers)
    ============================================================ */
 let snakePaused=false, dodgePaused=false, flappyPaused=false, doodlePaused=false, pongPaused=false, breakoutPaused=false, memoryPaused=false, grid2048Paused=false, tttPaused=false;
 
+/* ---- BLACKJACK ---- */
+let bjState = null;
+function startBlackjack() {
+    bjState = { deck: shuffle(makeDeck(RANKS52)), player: [], dealer: [], bet: 50, phase: 'bet', message: 'Сделай ставку', over: false };
+    renderBlackjack();
+    cleanupGame = () => { bjState = null; };
+}
+function bjScore(hand) {
+    let total = 0, aces = 0;
+    hand.forEach(c => {
+        const v = rankValue(c.r);
+        if (v === 14) { total += 11; aces++; }
+        else if (v > 10) total += 10;
+        else total += v;
+    });
+    while (total > 21 && aces > 0) { total -= 10; aces--; }
+    return total;
+}
+function bjDeal() {
+    const st = bjState; if (!st) return;
+    if (st.phase !== 'bet') return;
+    if (getCoins() < st.bet) { showToast('Недостаточно монет', '', '⚠️'); return; }
+    st.deck = shuffle(makeDeck(RANKS52));
+    st.player = [st.deck.pop(), st.deck.pop()];
+    st.dealer = [st.deck.pop(), st.deck.pop()];
+    st.phase = 'player';
+    st.message = 'Твой ход: ещё или хватит?';
+    renderBlackjack();
+    Sound.card(); Haptic.light();
+}
+function bjHit() {
+    const st = bjState; if (!st || st.phase !== 'player') return;
+    st.player.push(st.deck.pop());
+    Sound.card(); Haptic.light();
+    if (bjScore(st.player) > 21) { bjStand(); return; }
+    renderBlackjack();
+}
+function bjStand() {
+    const st = bjState; if (!st || st.phase !== 'player') return;
+    st.phase = 'dealer';
+    while (bjScore(st.dealer) < 17) st.dealer.push(st.deck.pop());
+    const p = bjScore(st.player), d = bjScore(st.dealer);
+    let result = '';
+    if (p > 21) result = 'Ты перебрал. Дилер победил.';
+    else if (d > 21) result = 'Дилер перебрал. Ты победил!';
+    else if (p > d) result = 'Ты победил!';
+    else if (p < d) result = 'Дилер победил.';
+    else result = 'Ничья.';
+    st.message = result;
+    if (p <= 21 && (d > 21 || p > d)) {
+        addCoins(st.bet);
+        updateRecord('blackjack', getCoins());
+        Sound.win(); Haptic.heavy();
+    } else if (p === d) {
+        Sound.score(); Haptic.medium();
+    } else {
+        Sound.gameover(); Haptic.heavy();
+    }
+    st.phase = 'over';
+    renderBlackjack();
+}
+function bjNew() { startBlackjack(); }
+function renderBlackjack() {
+    const st = bjState; if (!st) return;
+    const panel = $('gamePanel'); if (!panel) return;
+    panel.innerHTML = `
+        <div class="gamehead"><h2>🎴 Блэкджек</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
+        <div class="bj-table">
+            <div class="bj-label">Дилер (${bjScore(st.dealer)})</div>
+            <div class="bj-row">${st.dealer.map(c => cardHTML(c)).join('')}</div>
+            <div class="bj-label">Ты (${bjScore(st.player)})</div>
+            <div class="bj-row">${st.player.map(c => cardHTML(c)).join('')}</div>
+            <div class="hand-label">${st.message}</div>
+            <div class="bj-actions">
+                ${st.phase === 'bet' ? `<button class="btn" onclick="bjDeal()">Раздать (${st.bet} 🪙)</button>` : ''}
+                ${st.phase === 'player' ? `<button class="btn" onclick="bjHit()">Ещё</button><button class="btn secondary" onclick="bjStand()">Хватит</button>` : ''}
+                ${st.phase === 'over' ? `<button class="btn" onclick="bjNew()">${t('newGame')}</button>` : ''}
+            </div>
+        </div>`;
+}
+
+/* ---- WORDLE ---- */
+const WORDLE_RU = ['СЛОВО','ИГРАТЬ','МИНИ','АРКАДА','ПОБЕДА','ЭКРАН','ТЕМА','ЗВУК','МОНЕТА','ПРОФИЛЬ','ДРУГ','НОВЫЙ','ГОД','ЗИМА','СНЕГ','ЁЛКА','ПОДАРОК','ШКОЛА','КНИГА','МУЗЫКА','КОШКА','СОБАКА','ДОМА','ГОРОД','РЕКА','ЛЕСНОЙ','ЯБЛОКО','СОЛНЦЕ','ЛУНА','ЗВЕЗДА','ВЕТЕР','ОГОНЬ','ВОДА','ЗЕМЛЯ','НЕБО','МОРЕ','ГОРА','ЦВЕТОК','ДЕРЕВО','ДОРОГА'];
+const WORDLE_EN = ['GAMES','PLAY','ARCADE','PIXEL','SCORE','LEVEL','MUSIC','LIGHT','DREAM','WORLD','HOUSE','APPLE','RIVER','STONE','TIGER','SNAKE','CLOUD','STORM','POWER','MAGIC','BRAVE','HEART','NIGHT','QUEEN','MONEY','HAPPY','SWEET','GREEN','BLACK','WHITE','TRAIN','PLANE','OCEAN','BEACH','MUSIC','DANCE','LAUGH','SMILE'];
+let wordleState = null;
+function startWordle() {
+    const isRu = currentLang === 'ru';
+    const dict = isRu ? WORDLE_RU : WORDLE_EN;
+    const word = dict[Math.floor(Math.random() * dict.length)];
+    wordleState = { word, guesses: [], current: '', dict, len: word.length, over: false, won: false };
+    renderWordle();
+    cleanupGame = () => { wordleState = null; };
+}
+function wordleType(letter) {
+    const st = wordleState; if (!st || st.over) return;
+    if (st.current.length >= st.len) return;
+    st.current += letter.toUpperCase();
+    renderWordle();
+}
+function wordleBackspace() {
+    const st = wordleState; if (!st || st.over) return;
+    st.current = st.current.slice(0, -1);
+    renderWordle();
+}
+function wordleEnter() {
+    const st = wordleState; if (!st || st.over) return;
+    if (st.current.length !== st.len) { showToast('Слово неполное', '', '⚠️'); return; }
+    if (!st.dict.includes(st.current)) { showToast('Слова нет в словаре', st.current, '⚠️'); return; }
+    st.guesses.push(st.current);
+    if (st.current === st.word) {
+        st.won = true; st.over = true;
+        showToast('Победа!', st.word, '🎉');
+        Sound.win(); Haptic.heavy(); spawnConfetti();
+        addCoins(100);
+        updateRecord('wordle', 100);
+        renderWordle();
+        return;
+    }
+    if (st.guesses.length >= 6) {
+        st.over = true;
+        showToast('Попытки кончились', `Слово: ${st.word}`, '😢');
+        Sound.gameover(); Haptic.heavy();
+    }
+    st.current = '';
+    renderWordle();
+}
+function wordleColor(guess, word, idx) {
+    if (guess[idx] === word[idx]) return 'correct';
+    if (word.includes(guess[idx])) return 'present';
+    return 'absent';
+}
+function renderWordle() {
+    const st = wordleState; if (!st) return;
+    const panel = $('gamePanel'); if (!panel) return;
+    const rows = [];
+    for (let i = 0; i < 6; i++) {
+        const guess = st.guesses[i] || (i === st.guesses.length ? st.current : '');
+        const cells = [];
+        for (let j = 0; j < st.len; j++) {
+            const ch = guess[j] || '';
+            let cls = '';
+            if (i < st.guesses.length && ch) cls = wordleColor(st.guesses[i], st.word, j);
+            cells.push(`<div class="wordle-cell ${cls}">${ch}</div>`);
+        }
+        rows.push(`<div class="wordle-row" style="--len:${st.len}">${cells.join('')}</div>`);
+    }
+    const kbRows = st.len === 5 ? [['ЙЦУКЕНГШЩЗХЪ','ФЫВАПРОЛДЖЭ','ЯЧСМИТЬБЮ'],['QWERTYUIOP','ASDFGHJKL','ZXCVBNM']] : [];
+    const kb = st.len === 5 ? (currentLang === 'ru' ? kbRows[0] : kbRows[1]) : (st.len === 4 ? (currentLang === 'ru' ? ['ЙЦУКЕНГШЩЗХЪ','ФЫВАПРОЛДЖЭ','ЯЧСМИТЬБЮ'] : ['QWERTYUIOP','ASDFGHJKL','ZXCVBNM']) : []);
+    const kbHTML = kb.map(row => `<div class="wordle-keyboard-row">${row.split('').map(ch => `<button class="wordle-key" onclick="wordleType('${ch}')">${ch}</button>`).join('')}</div>`).join('');
+    panel.innerHTML = `
+        <div class="gamehead"><h2>🟩 Вордли</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
+        <div class="center">
+            <div class="wordle-grid">${rows.join('')}</div>
+            <div class="wordle-keyboard">${kbHTML}</div>
+            <div class="controls">
+                <button class="btn secondary" onclick="wordleBackspace()">⌫</button>
+                <button class="btn" onclick="wordleEnter()">Enter</button>
+            </div>
+            <button class="btn secondary" onclick="startWordle()">${t('newGame')}</button>
+        </div>`;
+}
+
+/* ---- CHECKERS ---- */
+let checkersState = null;
+function startCheckers() {
+    const board = Array.from({length: 8}, () => Array(8).fill(null));
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 8; c++) if ((r + c) % 2 === 1) board[r][c] = { color: 'black', king: false };
+    for (let r = 5; r < 8; r++) for (let c = 0; c < 8; c++) if ((r + c) % 2 === 1) board[r][c] = { color: 'white', king: false };
+    checkersState = { board, turn: 'white', selected: null, over: false, message: 'Твой ход' };
+    renderCheckers();
+    cleanupGame = () => { checkersState = null; };
+}
+function renderCheckers() {
+    const st = checkersState; if (!st) return;
+    const panel = $('gamePanel'); if (!panel) return;
+    let cells = '';
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+        const piece = st.board[r][c];
+        const dark = (r + c) % 2 === 1;
+        const sel = st.selected && st.selected[0] === r && st.selected[1] === c;
+        cells += `<div class="checkers-cell ${dark ? 'dark' : 'light'} ${sel ? 'selected' : ''}" onclick="checkersClick(${r},${c})">
+            ${piece ? `<div class="checkers-piece ${piece.color} ${piece.king ? 'king' : ''}"></div>` : ''}
+        </div>`;
+    }
+    panel.innerHTML = `
+        <div class="gamehead"><h2>⚫ Шашки</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
+        <div class="center">
+            <div class="hand-label">${st.message}</div>
+            <div class="checkers-board">${cells}</div>
+            <button class="btn secondary" onclick="startCheckers()">${t('newGame')}</button>
+        </div>`;
+}
+function checkersClick(r, c) {
+    const st = checkersState; if (!st || st.over || st.turn !== 'white') return;
+    const piece = st.board[r][c];
+    if (piece && piece.color === 'white') {
+        st.selected = [r, c];
+        renderCheckers();
+        return;
+    }
+    if (st.selected) {
+        const [sr, sc] = st.selected;
+        if (checkersMove(sr, sc, r, c)) {
+            st.selected = null;
+            st.turn = 'black';
+            renderCheckers();
+            setTimeout(checkersAIMove, 500);
+        }
+    }
+}
+function checkersMove(sr, sc, r, c) {
+    const st = checkersState; if (!st) return false;
+    const piece = st.board[sr][sc]; if (!piece || piece.color !== 'white') return false;
+    const dr = r - sr, dc = c - sc;
+    if (Math.abs(dr) !== Math.abs(dc)) return false;
+    const dist = Math.abs(dr);
+    if (dist === 1 && !piece.king && dr !== -1) return false;
+    if (dist === 2) {
+        const mr = (sr + r) / 2, mc = (sc + c) / 2;
+        const mid = st.board[mr][mc];
+        if (!mid || mid.color === piece.color) return false;
+        if (!st.board[r][c]) {
+            st.board[r][c] = piece;
+            st.board[sr][sc] = null;
+            st.board[mr][mc] = null;
+            if (r === 0) piece.king = true;
+            Sound.move(); Haptic.light();
+            return true;
+        }
+        return false;
+    }
+    if (dist === 1 && !st.board[r][c]) {
+        st.board[r][c] = piece;
+        st.board[sr][sc] = null;
+        if (r === 0) piece.king = true;
+        Sound.move(); Haptic.light();
+        return true;
+    }
+    return false;
+}
+function checkersAIMove() {
+    const st = checkersState; if (!st || st.over) return;
+    const moves = [];
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+        const p = st.board[r][c];
+        if (p && p.color === 'black') {
+            const dirs = p.king ? [-1, 1] : [1];
+            for (const dr of dirs) for (const dc of [-1, 1]) {
+                const nr = r + dr, nc = c + dc;
+                if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && !st.board[nr][nc]) moves.push({sr: r, sc: c, r: nr, c: nc});
+                const jr = r + dr * 2, jc = c + dc * 2;
+                if (jr >= 0 && jr < 8 && jc >= 0 && jc < 8 && !st.board[jr][jc]) {
+                    const mid = st.board[r + dr][c + dc];
+                    if (mid && mid.color === 'white') moves.push({sr: r, sc: c, r: jr, c: jc, jump: true});
+                }
+            }
+        }
+    }
+    if (!moves.length) { st.over = true; st.message = 'Ты победил! 🎉'; updateRecord('checkers', 1); Sound.win(); Haptic.heavy(); renderCheckers(); return; }
+    const jumpMoves = moves.filter(m => m.jump);
+    const move = jumpMoves.length ? jumpMoves[Math.floor(Math.random() * jumpMoves.length)] : moves[Math.floor(Math.random() * moves.length)];
+    const piece = st.board[move.sr][move.sc];
+    st.board[move.r][move.c] = piece;
+    st.board[move.sr][move.sc] = null;
+    if (move.jump) st.board[(move.sr + move.r) / 2][(move.sc + move.c) / 2] = null;
+    if (move.r === 7) piece.king = true;
+    st.turn = 'white';
+    st.message = 'Твой ход';
+    Sound.move(); Haptic.light();
+    renderCheckers();
+       }
 /* ---- NEON SNAKE ---- */
 let snakeInterval=null, snake=[], snakeDir={x:1,y:0}, snakeNextDir={x:1,y:0}, snakeFood={x:10,y:10}, snakeScore=0, snakeOver=false, snakeCanvas=null, snakeCtx=null;
 const SNAKE_SIZE=20;
@@ -2595,7 +3030,7 @@ function durakAITurn() {
             st.hands.ai.splice(beatIdx, 1);
             Sound.card(); Haptic.light();
             const stillOpen = st.table.some(p => !p.defend);
-                        if (stillOpen) { renderDurak(); return; }
+            if (stillOpen) { renderDurak(); return; }
             st.phase = 'attack'; st.turn = 'human';
             renderDurak();
         } else { durakAITake(); }
@@ -2659,11 +3094,8 @@ function durakEnd(winner) {
     renderDurak();
 }
 
-/* ============================================================
-   KOZEL (2x2, 36 cards)
-   ============================================================ */
+/* ---- KOZEL ---- */
 let kozState = null;
-
 function startKoz() {
     const deck = shuffle(makeDeck(RANKS36));
     const hands = { you: [], ally: [], ai1: [], ai2: [] };
@@ -2801,7 +3233,7 @@ function kozAdvanceTurn() {
    VERSION UI + INIT
    ============================================================ */
 function applyVersionEverywhere() {
-    document.title = `Flade Games`;
+    document.title = `Flade Games v${APP_VERSION}`;
     const footer = $('footerText');
     if (footer) footer.textContent = `FLADE GAMES © 2026 · v${APP_VERSION} · Разработано: Kap Team`;
     const aboutVer = $('aboutVersion');
