@@ -1550,16 +1550,86 @@ function renderBlackjack() {
 }
 
 /* ---- WORDLE ---- */
-const WORDLE_RU = ['СЛОВО','ИГРАТЬ','МИНИ','АРКАДА','ПОБЕДА','ЭКРАН','ТЕМА','ЗВУК','МОНЕТА','ПРОФИЛЬ','ДРУГ','НОВЫЙ','ГОД','ЗИМА','СНЕГ','ЁЛКА','ПОДАРОК','ШКОЛА','КНИГА','МУЗЫКА','КОШКА','СОБАКА','ДОМА','ГОРОД','РЕКА','ЛЕСНОЙ','ЯБЛОКО','СОЛНЦЕ','ЛУНА','ЗВЕЗДА','ВЕТЕР','ОГОНЬ','ВОДА','ЗЕМЛЯ','НЕБО','МОРЕ','ГОРА','ЦВЕТОК','ДЕРЕВО','ДОРОГА'];
-const WORDLE_EN = ['GAMES','PLAY','ARCADE','PIXEL','SCORE','LEVEL','MUSIC','LIGHT','DREAM','WORLD','HOUSE','APPLE','RIVER','STONE','TIGER','SNAKE','CLOUD','STORM','POWER','MAGIC','BRAVE','HEART','NIGHT','QUEEN','MONEY','HAPPY','SWEET','GREEN','BLACK','WHITE','TRAIN','PLANE','OCEAN','BEACH','MUSIC','DANCE','LAUGH','SMILE'];
+const WORDLE_RU = [
+    // 5 букв (основной режим)
+    'СЛОВО','ИГРАТЬ','МИНИ','АРКАДА','ПОБЕДА','ЭКРАН','ТЕМА','ЗВУК','МОНЕТА','ПРОФИЛЬ',
+    'ДРУГ','НОВЫЙ','ЗИМА','СНЕГ','ЁЛКА','ПОДАРОК','ШКОЛА','КНИГА','МУЗЫКА','КОШКА',
+    'СОБАКА','ДОМА','ГОРОД','РЕКА','ЛЕСНОЙ','ЯБЛОКО','СОЛНЦЕ','ЛУНА','ЗВЕЗДА','ВЕТЕР',
+    'ОГОНЬ','ВОДА','ЗЕМЛЯ','НЕБО','МОРЕ','ГОРА','ЦВЕТОК','ДЕРЕВО','ДОРОГА','МАШИНА',
+    'СТОЛ','СТУЛ','ОКНО','ДВЕРЬ','КРОВАТЬ','ПОЛ','ПОТОЛОК','СТЕНА','КРАСНЫЙ','СИНИЙ',
+    'ЗЕЛЁНЫЙ','БЕЛЫЙ','ЧЁРНЫЙ','ЖЁЛТЫЙ','СЕРЫЙ','БОЛЬШОЙ','МАЛЕНЬКИЙ','ДЛИННЫЙ','КОРОТКИЙ','ВЫСОКИЙ',
+    'НИЗКИЙ','ТЁПЛЫЙ','ХОЛОДНЫЙ','ГОРЯЧИЙ','СВЕТЛЫЙ','ТЁМНЫЙ','ЯРКИЙ','ТИХИЙ','ГРОМКИЙ','БЫСТРЫЙ',
+    'МЕДЛЕННЫЙ','СИЛЬНЫЙ','СЛАБЫЙ','ДОБРЫЙ','ЗЛОЙ','ВЕСЁЛЫЙ','ГРУСТНЫЙ','УМНЫЙ','ГЛУПЫЙ','СМЕЛЫЙ',
+    'ТРУДНЫЙ','ЛЁГКИЙ','ЧИСТЫЙ','ГРЯЗНЫЙ','ПОЛНЫЙ','ПУСТОЙ','СТАРЫЙ','МОЛОДОЙ','НОВЫЙ','СВЕЖИЙ',
+    'СУХОЙ','МОКРЫЙ','ГЛАДКИЙ','ШЕРШАВЫЙ','МЯГКИЙ','ТВЁРДЫЙ','ОСТРЫЙ','ТУПОЙ','СЛАДКИЙ','КИСЛЫЙ',
+    'СОЛЁНЫЙ','ГОРЬКИЙ','ВКУСНЫЙ','СЫРОЙ','ВАРЁНЫЙ','ЖАРЕНЫЙ','ПЕЧЁНЫЙ','КОПЧЁНЫЙ','СВЕЖИЙ','РОДНОЙ',
+    'ЧУЖОЙ','БЛИЗКИЙ','ДАЛЁКИЙ','ЛЕВЫЙ','ПРАВЫЙ','ВЕРХНИЙ','НИЖНИЙ','ПЕРЕДНИЙ','ЗАДНИЙ','СРЕДНИЙ',
+    'ПЕРВЫЙ','ВТОРОЙ','ТРЕТИЙ','ЧЕТВЁРТЫЙ','ПЯТЫЙ','ШЕСТОЙ','СЕДЬМОЙ','ВОСЬМОЙ','ДЕВЯТЫЙ','ДЕСЯТЫЙ',
+    'СТО','ТЫСЯЧА','МИЛЛИОН','НОЛЬ','ОДИН','ДВА','ТРИ','ЧЕТЫРЕ','ПЯТЬ','ШЕСТЬ',
+    'СЕМЬ','ВОСЕМЬ','ДЕВЯТЬ','ДЕСЯТЬ','ПОНИМАТЬ','ЗНАТЬ','УМЕТЬ','ХОТЕТЬ','ЛЮБИТЬ','ВЕРИТЬ',
+    'ДУМАТЬ','ГОВОРИТЬ','СКАЗАТЬ','СПРОСИТЬ','ОТВЕТИТЬ','СЛУШАТЬ','СЛЫШАТЬ','ВИДЕТЬ','СМОТРЕТЬ','ГЛЯДЕТЬ',
+    'ЧИТАТЬ','ПИСАТЬ','РИСОВАТЬ','ПЕТЬ','ТАНЦЕВАТЬ','ИГРАТЬ','БЕГАТЬ','ПРЫГАТЬ','ПЛАВАТЬ','ЛЕТАТЬ',
+    'ХОДИТЬ','ЕЗДИТЬ','СТОЯТЬ','СИДЕТЬ','ЛЕЖАТЬ','СПАТЬ','ПРОСНУТЬСЯ','ВСТАТЬ','СЕСТЬ','ЛЕЧЬ',
+    'ОТКРЫТЬ','ЗАКРЫТЬ','ВЗЯТЬ','ДАТЬ','ПОЛОЖИТЬ','БРОСИТЬ','ПОЙМАТЬ','ДЕРЖАТЬ','НЕСТИ','ВЕСТИ',
+    // 4 буквы
+    'ИГРА','СЛОВ','МИР','ДОМ','ЛЕС','САД','ПОЛ','СТОЛ','СТУЛ','КОТ',
+    'ПЁС','ВОЛК','ЛИСА','ЗАЯЦ','МЕДВЕДЬ','ТИГР','ЛЕВ','СЛОН','КИТ','ДЕЛЬФИН',
+    'ОРЁЛ','СОВА','ВОРОН','ГОЛУБЬ','ВОРОБЕЙ','СИНИЦА','ПТИЦА','РЫБА','ЩУКА','КАРП',
+    'СОМ','РАК','ОСА','ПЧЕЛА','МУХА','КОМАР','ЖУК','БАБОЧКА','МУРАВЕЙ','ПАУК',
+    'ЗИМА','ВЕСНА','ЛЕТО','ОСЕНЬ','ГОД','МЕСЯЦ','НЕДЕЛЯ','ДЕНЬ','НОЧЬ','УТРО',
+    'ВЕЧЕР','ЧАС','МИНУТА','СЕКУНДА','СЕГОДНЯ','ВЧЕРА','ЗАВТРА','СЕЙЧАС','ПОТОМ','РАНО',
+    'ПОЗДНО','ВСЕГДА','НИКОГДА','ЧАСТО','РЕДКО','ИНОГДА','ТУТ','ТАМ','ЗДЕСЬ','ВЕЗДЕ'
+];
+
+const WORDLE_EN = [
+    // 5 букв
+    'GAMES','PLAY','ARCADE','PIXEL','SCORE','LEVEL','MUSIC','LIGHT','DREAM','WORLD',
+    'HOUSE','APPLE','RIVER','STONE','TIGER','SNAKE','CLOUD','STORM','POWER','MAGIC',
+    'BRAVE','HEART','NIGHT','QUEEN','MONEY','HAPPY','SWEET','GREEN','BLACK','WHITE',
+    'TRAIN','PLANE','OCEAN','BEACH','DANCE','LAUGH','SMILE','DREAM','LIGHT','WORLD',
+    'WATER','FIRE','EARTH','STARS','MOON','SUNNY','RAINY','WINDY','SNOWY','STORM',
+    'RIVER','LAKES','HILLS','MOUNT','PLAIN','FIELD','GRASS','TREES','LEAVE','ROOTS',
+    'FLOWER','BLOOM','SEEDS','GROWN','FRUIT','APPLE','GRAPE','LEMON','PEACH','MELON',
+    'BERRY','OLIVE','ONION','GARLIC','PEPPER','SUGAR','SALT','HONEY','BREAD','CHEESE',
+    'PASTA','PIZZA','SUSHI','STEAK','SALAD','SOUP','CAKE','COOKIE','CANDY','CHOCO',
+    'COFFEE','MILK','JUICE','WINE','BEER','VODKA','COLA','TEA','CUP','PLATE',
+    'SPOON','FORK','KNIFE','BOWL','DISH','TRAY','TABLE','CHAIR','COUCH','BED',
+    'ROOM','DOOR','WINDOW','WALL','FLOOR','ROOF','STAIR','FENCE','GATE','YARD',
+    'GARDEN','HOUSE','HOMES','TOWER','BRIDGE','ROAD','STREET','AVENUE','CITY','TOWN',
+    'VILLAGE','COUNTRY','STATE','WORLD','EARTH','GLOBE','PLANET','SPACE','GALAXY','UNIVERSE',
+    'COMET','METEOR','STARS','MOON','SUN','PLANET','ORBIT','ROCKET','SPACE','ALIEN',
+    'ROBOT','CYBER','LASER','BLADE','SWORD','SHIELD','ARMOR','HELMET','BOOTS','GLOVES',
+    'PANTS','SHIRT','DRESS','SKIRT','COAT','JACKET','HAT','CAP','SHOES','SOCKS',
+    'BELT','RING','GOLD','SILVER','BRONZE','METAL','STEEL','IRON','COPPER','DIAMOND',
+    'RUBY','PEARL','CROWN','THRONE','KING','QUEEN','PRINCE','PRINCESS','KNIGHT','DRAGON',
+    'WIZARD','WITCH','FAIRY','ANGEL','DEMON','GHOST','ZOMBIE','VAMPIRE','WEREWOLF','MONSTER',
+    'GIANT','DWARF','ELF','TROLL','GOBLIN','ORC','HERO','VILLAIN','SAVIOR','WARRIOR',
+    // 4 буквы
+    'PLAY','GAME','LOVE','LIFE','TIME','YEAR','WEEK','DAY','NIGHT','MORN',
+    'NOON','DUSK','DAWN','HOUR','MINUTE','SECOND','SOON','LATE','EARLY','FAST',
+    'SLOW','HIGH','LOW','BIG','SMALL','LONG','SHORT','WIDE','NARROW','THICK',
+    'THIN','HARD','SOFT','HOT','COLD','WARM','COOL','DRY','WET','DARK',
+    'LIGHT','BRIGHT','DIM','LOUD','QUIET','NOISY','SILENT','SWEET','SOUR','BITTER',
+    'SALTY','TASTY','SPICY','FRESH','ROTTEN','OLD','NEW','YOUNG','FRESH','MODERN',
+    'ANCIENT','FUTURE','PAST','PRESENT','TODAY','TOMORROW','YESTERDAY','NOW','THEN','HERE',
+    'THERE','EVERYWHERE','NOWHERE','SOMEWHERE','ANYWHERE','ALWAYS','NEVER','OFTEN','RARELY','SOMETIMES'
+];
+
+let wordleLang = null;
 let wordleState = null;
+
 function startWordle() {
-    const isRu = currentLang === 'ru';
+    const isRu = (wordleLang || currentLang) === 'ru';
     const dict = isRu ? WORDLE_RU : WORDLE_EN;
     const word = dict[Math.floor(Math.random() * dict.length)];
     wordleState = { word, guesses: [], current: '', dict, len: word.length, over: false, won: false };
     renderWordle();
     cleanupGame = () => { wordleState = null; };
+}
+function setWordleLang(lang) {
+    wordleLang = lang;
+    startWordle();
+    Haptic.light();
 }
 function wordleType(letter) {
     const st = wordleState; if (!st || st.over) return;
@@ -1614,12 +1684,17 @@ function renderWordle() {
         }
         rows.push(`<div class="wordle-row" style="--len:${st.len}">${cells.join('')}</div>`);
     }
-    const kbRows = st.len === 5 ? [['ЙЦУКЕНГШЩЗХЪ','ФЫВАПРОЛДЖЭ','ЯЧСМИТЬБЮ'],['QWERTYUIOP','ASDFGHJKL','ZXCVBNM']] : [];
-    const kb = st.len === 5 ? (currentLang === 'ru' ? kbRows[0] : kbRows[1]) : (st.len === 4 ? (currentLang === 'ru' ? ['ЙЦУКЕНГШЩЗХЪ','ФЫВАПРОЛДЖЭ','ЯЧСМИТЬБЮ'] : ['QWERTYUIOP','ASDFGHJKL','ZXCVBNM']) : []);
+    const kbRu = ['ЙЦУКЕНГШЩЗХЪ','ФЫВАПРОЛДЖЭ','ЯЧСМИТЬБЮ'];
+    const kbEn = ['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'];
+    const kb = st.len === 5 ? ((wordleLang || currentLang) === 'ru' ? kbRu : kbEn) : ((wordleLang || currentLang) === 'ru' ? kbRu : kbEn);
     const kbHTML = kb.map(row => `<div class="wordle-keyboard-row">${row.split('').map(ch => `<button class="wordle-key" onclick="wordleType('${ch}')">${ch}</button>`).join('')}</div>`).join('');
     panel.innerHTML = `
         <div class="gamehead"><h2>🟩 Вордли</h2><button class="btn secondary" onclick="back()">${t('back')}</button></div>
         <div class="center">
+            <div class="controls" style="margin-bottom:8px">
+                <button class="btn ${(wordleLang||currentLang)==='ru' ? '' : 'secondary'}" onclick="setWordleLang('ru')">RU</button>
+                <button class="btn ${(wordleLang||currentLang)==='en' ? '' : 'secondary'}" onclick="setWordleLang('en')">EN</button>
+            </div>
             <div class="wordle-grid">${rows.join('')}</div>
             <div class="wordle-keyboard">${kbHTML}</div>
             <div class="controls">
