@@ -1931,6 +1931,11 @@ function checkersMove(sr, sc, r, c) {
             st.board[mr][mc] = null;
             if (r === 0) piece.king = true;
             Sound.move(); Haptic.light();
+                   }
+    }
+    return true;
+}
+
 /* ---- CHECKERS ---- */
 let checkersState = null;
 
