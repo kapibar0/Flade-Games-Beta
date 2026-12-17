@@ -1542,7 +1542,7 @@ function startBlackjack() {
         dealer: [],
         bet: 100,
         phase: 'bet',
-        message: 'Введи ставку (100–5000) и нажми «Раздать»',
+        message: '',
         over: false
     };
     renderBlackjack();
@@ -1594,7 +1594,7 @@ function bjDeal() {
     st.player = [st.deck.pop(), st.deck.pop()];
     st.dealer = [st.deck.pop(), st.deck.pop()];
     st.phase = 'player';
-    st.message = 'Твой ход: ещё или хватит?';
+    st.message = '';
     renderBlackjack();
     Sound.card(); Haptic.light();
 }
@@ -1641,6 +1641,30 @@ function bjStand() {
 
 function bjNew() { startBlackjack(); }
 
+// ✅ Шаринг результата Блэкджека (без ошибки копирования)
+function shareBjResult() {
+    const st = bjState; if (!st) return;
+    const p = bjScore(st.player), d = bjScore(st.dealer);
+    const text = `🎴 Блэкджек в Flade Games!\nТы: ${p} | Дилер: ${d}\n${st.message}\nИграй: ${location.origin + location.pathname}`;
+    if (typeof Haptic !== 'undefined' && Haptic.light) Haptic.light();
+
+    // 1) Буфер обмена
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+            .then(() => showToast('Результат скопирован'))
+            .catch(() => fallbackCopy(text));
+        return;
+    }
+    // 2) Системный шаринг
+    if (navigator.share) {
+        navigator.share({ title: 'Flade Games — Блэкджек', text })
+            .catch(() => fallbackCopy(text));
+        return;
+    }
+    // 3) Fallback
+    fallbackCopy(text);
+}
+
 function renderBlackjack() {
     const st = bjState; if (!st) return;
     const panel = $('gamePanel'); if (!panel) return;
@@ -1657,7 +1681,7 @@ function renderBlackjack() {
             <div class="bj-label">Ты (${bjScore(st.player)})</div>
             <div class="bj-row">${st.player.map(c => cardHTML(c)).join('')}</div>
 
-            <div class="hand-label">${st.message}</div>
+            ${st.message ? `<div class="hand-label">${st.message}</div>` : ''}
 
             ${st.phase === 'bet' ? `
                 <div class="bj-bet-box">
@@ -1679,6 +1703,7 @@ function renderBlackjack() {
             ${st.phase === 'over' ? `
                 <div class="bj-actions">
                     <button class="btn" onclick="bjNew()">${t('newGame')}</button>
+                    <button class="btn secondary" onclick="shareBjResult()">Поделиться</button>
                 </div>
             ` : ''}
         </div>`;
