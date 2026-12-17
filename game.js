@@ -671,7 +671,6 @@ function redeemPromo() {
 /* ============================================================
    SHARE PROFILE (?p=...)
    ============================================================ */
-
 function packProfile() {
     const mini = {
         nickname: profile.nickname,
@@ -693,18 +692,27 @@ function fallbackCopy(text) {
     try {
         const ta = document.createElement('textarea');
         ta.value = text;
+        ta.setAttribute('readonly', '');
         ta.style.position = 'fixed';
-        ta.style.opacity = '0';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
         document.body.appendChild(ta);
         ta.focus();
         ta.select();
-        const ok = document.execCommand('copy');
+        ta.setSelectionRange(0, text.length);
+
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
         document.body.removeChild(ta);
-        if (ok) showToast('Ссылка скопирована');
-        else showToast('Не удалось скопировать', '⚠️');
+
+        if (ok) {
+            showToast('Ссылка скопирована');
+        } else {
+            prompt('Скопируйте ссылку:', text);
+        }
         return ok;
     } catch (e) {
-        showToast('Ошибка копирования', '⚠️');
+        prompt('Скопируйте ссылку:', text);
         return false;
     }
 }
@@ -714,17 +722,22 @@ function shareProfile() {
     const text = `Мой профиль в Flade Games: ${url}`;
     if (typeof Haptic !== 'undefined' && Haptic.light) Haptic.light();
 
-    if (navigator.share) {
-        navigator.share({ title: 'Flade Games', text, url })
-            .catch(() => fallbackCopy(text));
-        return;
-    }
+    // 1) Сначала пробуем в буфер
     if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text)
             .then(() => showToast('Ссылка скопирована'))
             .catch(() => fallbackCopy(text));
         return;
     }
+
+    // 2) Потом системный шаринг
+    if (navigator.share) {
+        navigator.share({ title: 'Flade Games', text, url })
+            .catch(() => fallbackCopy(text));
+        return;
+    }
+
+    // 3) Крайний случай
     fallbackCopy(text);
 }
 
