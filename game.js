@@ -671,6 +671,7 @@ function redeemPromo() {
 /* ============================================================
    SHARE PROFILE (?p=...)
    ============================================================ */
+
 function packProfile() {
     const mini = {
         nickname: profile.nickname,
@@ -687,19 +688,46 @@ function packProfile() {
     let bin = ''; bytes.forEach(c => bin += String.fromCharCode(c));
     return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 }
+
+function fallbackCopy(text) {
+    try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) showToast('Ссылка скопирована');
+        else showToast('Не удалось скопировать', '⚠️');
+        return ok;
+    } catch (e) {
+        showToast('Ошибка копирования', '⚠️');
+        return false;
+    }
+}
+
 function shareProfile() {
     const url = location.origin + location.pathname + '?p=' + packProfile();
     const text = `Мой профиль в Flade Games: ${url}`;
-    Haptic.light();
-    if (navigator.share) { navigator.share({ title:'Flade Games', text, url }).catch(()=>{}); return; }
-if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text)
-        .then(() => showToast('Ссылка скопирована'))
-        .catch(() => fallbackCopy(text));
-    return;
+    if (typeof Haptic !== 'undefined' && Haptic.light) Haptic.light();
+
+    if (navigator.share) {
+        navigator.share({ title: 'Flade Games', text, url })
+            .catch(() => fallbackCopy(text));
+        return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+            .then(() => showToast('Ссылка скопирована'))
+            .catch(() => fallbackCopy(text));
+        return;
+    }
+    fallbackCopy(text);
 }
-   fallbackCopy(text);
-}
+
 function unpackProfile(str) {
     try {
         str = str.replace(/-/g,'+').replace(/_/g,'/');
@@ -709,6 +737,7 @@ function unpackProfile(str) {
         return data && data.nickname ? data : null;
     } catch(e) { return null; }
 }
+
 function openSharedProfile(data) {
     if (!data) return;
     const modal = $('sharedProfileModal'); if (!modal) return;
@@ -725,8 +754,7 @@ function openSharedProfile(data) {
     const av = $('sharedAvatar');
     if (av) { av.textContent = data.avatar || data.nickname.charAt(0).toUpperCase() || '?'; av.className = 'profile-avatar avatar-frame-' + (data.frame || 0); }
     const nm = $('sharedName'); if (nm) nm.textContent = data.nickname;
-    const sub = $('sharedSubtitle');
-    if (sub) {
+    const sub = $('sharedSubtitle'); if (sub) {
         if (data.title === 'legenda_ny') sub.innerHTML = '<div class="profile-title">🎄 Легенда Нового Года</div>';
         else if (data.title === 'premium') sub.innerHTML = '<div class="profile-title">👑 Премиум</div>';
         else if (data.title === 'vip') sub.innerHTML = '<div class="profile-title" style="color:#5da9ff;border-color:#5da9ff;">💎 VIP</div>';
@@ -757,7 +785,9 @@ function openSharedProfile(data) {
     modal.style.display = 'flex';
     Haptic.light();
 }
+
 function hideSharedProfile() { const m = $('sharedProfileModal'); if (m) m.style.display = 'none'; }
+
 function checkSharedProfileFromUrl() {
     try {
         const params = new URLSearchParams(location.search);
@@ -778,6 +808,7 @@ function copyProfile() {
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(fail);
     else { if (ta) { ta.focus(); ta.select(); } try { document.execCommand('copy'); done(); } catch(e){ fail(); } }
 }
+
 function pasteProfile() {
     const ta = $('profileJson');
     const apply = (text) => {
@@ -818,6 +849,7 @@ function pasteProfile() {
     if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(text => { if (!text) { showToast(t('pasteEmpty'), '', 'ℹ️'); return; } if (ta) ta.value = text; apply(text); }).catch(() => { showToast(t('pasteManual'), '', 'ℹ️'); if (ta) ta.focus(); });
     else { showToast(t('pasteManual'), '', 'ℹ️'); if (ta) ta.focus(); }
 }
+
 function resetProfile() {
     const msg = currentLang === 'en' ? 'Reset profile? All records will be lost.' : 'Сбросить профиль? Все рекорды будут удалены.';
     if (!confirm(msg)) return;
