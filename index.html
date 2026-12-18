@@ -3,6 +3,11 @@
 <head>   
 <meta charset="UTF-8">
 
+    <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#071321">
+<script>if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
+</script>
+    
     <script>
 window.addEventListener('error', function(e) {
     if (!e.message) return;
