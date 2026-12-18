@@ -3667,7 +3667,7 @@ function kozAdvanceTurn() {
 function applyVersionEverywhere() {
     document.title = `Flade Games;
     const footer = $('footerText');
-    if (footer) footer.textContent = `FLADE GAMES © 2026 · v${APP_VERSION} · Разработано: Kap Team`;
+if (footer) footer.textContent = 'FLADE GAMES © 2026 · v' + APP_VERSION + ' · Разработано: Kap Team';
     const aboutVer = $('aboutVersion');
     if (aboutVer) aboutVer.textContent = APP_VERSION;
     const menuVer = document.querySelector('.menu-version');
